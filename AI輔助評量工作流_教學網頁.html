@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 助教時代的教學評量革命｜出題・改題・解題的智慧工作流</title>
+<style>
+:root{
+  --navy:#0f2c5c; --navy2:#16386e; --teal:#178f8a; --teal2:#1ca8a0;
+  --teal-soft:#e4f4f2; --teal-line:#bfe6e2;
+  --ink:#1f2a37; --ink-soft:#4b5563; --muted:#6b7280;
+  --bg:#f4f7f9; --card:#ffffff; --line:#e5ebf1;
+  --amber:#e8a13a; --amber-soft:#fdf3e2; --rose:#d9534f; --rose-soft:#fbeceb;
+  --green:#2f9e6f; --green-soft:#e7f5ee;
+  --shadow:0 6px 22px rgba(15,44,92,.08); --shadow-lg:0 14px 40px rgba(15,44,92,.14);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.85;font-size:19px;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{line-height:1.4;color:var(--navy);margin:0}
+p{margin:0 0 1em}
+a{color:var(--teal);text-decoration:none}
+strong{color:var(--navy)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+/* ---------- top nav ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.topbar .row{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:20px;white-space:nowrap}
+.brand .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--teal2),var(--navy));
+  color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900}
+.navlinks{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.navlinks a{padding:7px 13px;border-radius:9px;color:var(--ink-soft);font-weight:600;font-size:16.5px}
+.navlinks a:hover{background:var(--teal-soft);color:var(--navy)}
+.menu-btn{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:22px;color:var(--navy)}
+@media(max-width:900px){
+  .navlinks{display:none;position:absolute;top:62px;left:0;right:0;background:#fff;flex-direction:column;
+    padding:10px 16px;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+  .navlinks.open{display:flex}
+  .navlinks a{padding:11px 8px;border-bottom:1px solid var(--line)}
+  .menu-btn{display:block}
+}
+
+/* progress bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:70;
+  background:linear-gradient(90deg,var(--teal2),var(--navy))}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(1100px 500px at 85% -10%,rgba(28,168,160,.55),transparent 60%),
+             linear-gradient(135deg,#0c2551 0%,#123769 55%,#155a6d 100%)}
+.hero .wrap{padding:74px 22px 66px}
+.hero .kicker{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.28);color:#dff5f2;padding:7px 16px;border-radius:999px;
+  font-weight:700;font-size:16px;letter-spacing:.05em}
+.hero h1{color:#fff;font-size:clamp(30px,5.2vw,52px);line-height:1.24;margin:20px 0 8px;font-weight:900}
+.hero h1 .g{background:linear-gradient(90deg,#5fded2,#9ff0e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(17px,2.4vw,22px);color:#e6eef8;font-weight:600;margin-bottom:26px}
+.hero .pills{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hero .pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 16px;font-weight:600;color:#eef5ff;font-size:17px}
+.hero .pill b{color:#8ff0e6}
+.hero .meta{margin-top:30px;font-size:16.5px;color:#bcd0ea}
+.hero .badges{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
+.hero .badge b{display:block;font-size:32px;color:#7fe9dd;font-weight:900;line-height:1.1}
+.hero .badge span{font-size:15.5px;color:#c6d6ec}
+
+/* ---------- section frame ---------- */
+.part{padding:64px 0 8px}
+.part-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:8px}
+.part-num{flex:none;width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--navy),var(--teal));
+  color:#fff;font-size:28px;font-weight:900;display:grid;place-items:center;box-shadow:var(--shadow)}
+.part-head .t .ey{color:var(--teal);font-weight:800;letter-spacing:.14em;font-size:15px;text-transform:uppercase}
+.part-head .t h2{font-size:clamp(24px,3.6vw,34px);font-weight:900;margin-top:2px}
+.part-head .t p{color:var(--ink-soft);margin:8px 0 0;font-size:18px;max-width:760px}
+.part-divider{height:4px;border-radius:4px;margin:22px 0 6px;
+  background:linear-gradient(90deg,var(--teal2),var(--navy) 70%,transparent)}
+
+.section{scroll-margin-top:78px;padding:34px 0}
+.sec-title{display:flex;align-items:center;gap:12px;font-size:clamp(21px,2.9vw,27px);font-weight:800;margin-bottom:6px}
+.sec-title .bar{width:6px;height:26px;border-radius:6px;background:linear-gradient(var(--teal2),var(--navy))}
+.sec-lead{color:var(--ink-soft);font-size:18.5px;margin:0 0 22px;max-width:840px}
+
+/* cards & grids */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h4{font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--ink-soft);font-size:17.5px;margin:0}
+.card .ic{width:42px;height:42px;border-radius:11px;background:var(--teal-soft);color:var(--teal);
+  display:grid;place-items:center;font-size:22px;margin-bottom:12px}
+.card.tl{border-left:5px solid var(--teal)}
+.card.nv{border-left:5px solid var(--navy)}
+.num-chip{flex:none;width:30px;height:30px;border-radius:8px;background:var(--navy);color:#fff;
+  font-weight:800;font-size:17px;display:grid;place-items:center}
+
+/* callouts */
+.callout{border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;margin:20px 0;font-size:17.5px}
+.callout .em{font-size:24px;flex:none}
+.callout.tip{background:var(--teal-soft);border:1px solid var(--teal-line);color:#0d4f4a}
+.callout.warn{background:var(--amber-soft);border:1px solid #f0d9ac;color:#8a5a12}
+.callout.note{background:#eef3fb;border:1px solid #d3e0f2;color:#28456f}
+.callout b{color:inherit}
+
+/* prompt / code block */
+.prompt{background:#0e1f3c;color:#e8eef7;border-radius:14px;padding:18px 20px;margin:16px 0;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:16px;line-height:1.7;
+  overflow-x:auto;border:1px solid #23345a;position:relative}
+.prompt .lbl{position:absolute;top:0;right:0;background:var(--teal);color:#fff;font-size:13px;font-weight:700;
+  padding:3px 11px;border-radius:0 13px 0 10px;letter-spacing:.06em;font-family:inherit}
+.prompt .c{color:#7fe9dd}
+.prompt .k{color:#f6c56b}
+.prompt .muted2{color:#9fb2d0}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);margin:8px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;background:#fff;font-size:17px}
+thead th{background:var(--navy);color:#fff;padding:13px 14px;text-align:left;font-weight:700;font-size:16.5px}
+tbody td{padding:12px 14px;border-top:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+tbody tr:nth-child(even){background:#f8fafc}
+td b,th b{color:inherit}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:14.5px;font-weight:700}
+.tag.core{background:var(--teal-soft);color:var(--teal)}
+.tag.base{background:#eef3fb;color:var(--navy)}
+.tag.adv{background:var(--amber-soft);color:#8a5a12}
+
+/* before/after */
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+@media(max-width:760px){.ba{grid-template-columns:1fr}.ba .arrow{transform:rotate(90deg);justify-self:center}}
+.ba .box{border-radius:14px;padding:20px;border:1px solid var(--line)}
+.ba .before{background:#f3f4f6;border-color:#e0e3e8}
+.ba .after{background:var(--teal-soft);border-color:var(--teal-line)}
+.ba .box .lbl{font-weight:800;font-size:16px;letter-spacing:.05em;margin-bottom:10px;display:inline-block;padding:4px 12px;border-radius:999px}
+.ba .before .lbl{background:#e2e5ea;color:#5b6472}
+.ba .after .lbl{background:var(--teal);color:#fff}
+.ba .arrow{align-self:center;font-size:28px;color:var(--teal);font-weight:900}
+.opt{margin:4px 0;padding:6px 12px;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:16.5px}
+.opt.x{text-decoration:line-through;color:#9aa2ae;border-style:dashed}
+
+/* steps flow */
+.flow{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;position:relative;box-shadow:var(--shadow)}
+.step .n{position:absolute;top:-12px;left:16px;width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,var(--teal2),var(--navy));color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px}
+.step h5{margin:12px 0 6px;color:var(--navy);font-size:18px}
+.step p{color:var(--ink-soft);font-size:16.5px;margin:0}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.checklist li{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:13px 16px;font-size:17.5px;color:var(--ink-soft)}
+.checklist li::before{content:"✓";color:var(--teal);font-weight:900;flex:none;
+  background:var(--teal-soft);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:16px}
+.crosslist li::before{content:"✕";color:var(--rose);background:var(--rose-soft)}
+
+/* level ladder */
+.ladder{display:grid;gap:12px}
+.rung{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:16px 20px;box-shadow:var(--shadow)}
+.rung .lv{flex:none;width:58px;height:58px;border-radius:14px;color:#fff;font-weight:900;display:grid;place-items:center;
+  text-align:center;line-height:1;font-size:15px}
+.rung .lv b{font-size:24px;display:block}
+.rung:nth-child(1) .lv{background:#3aa0a8}.rung:nth-child(2) .lv{background:#2b7fa0}
+.rung:nth-child(3) .lv{background:#1f5f8f}.rung:nth-child(4) .lv{background:var(--navy)}
+.rung h5{font-size:19px;margin-bottom:3px}.rung p{margin:0;color:var(--ink-soft);font-size:16.5px}
+
+/* pull quote / closing */
+.pull{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border-radius:18px;
+  padding:30px 32px;font-size:clamp(18px,2.6vw,23px);font-weight:800;line-height:1.6;box-shadow:var(--shadow-lg);text-align:center}
+.pull small{display:block;font-weight:600;font-size:17px;color:#cdeee9;margin-top:10px}
+
+footer{background:var(--navy);color:#cdd8e8;margin-top:70px;padding:44px 0 40px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+footer h4{color:#fff;margin-bottom:8px;font-size:20px}
+footer p{font-size:16.5px;margin:0 0 4px;color:#aebdd4}
+.toc-mini{display:flex;gap:8px;flex-wrap:wrap}
+.toc-mini a{color:#cfe8e5;font-size:15.5px;background:rgba(255,255,255,.08);padding:5px 11px;border-radius:8px}
+
+.anchor-top{position:fixed;right:20px;bottom:24px;z-index:50;background:var(--navy);color:#fff;width:46px;height:46px;
+  border-radius:50%;display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s}
+.anchor-top.show{opacity:1;pointer-events:auto}
+
+.mini-toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);margin:26px 0}
+.mini-toc h3{font-size:20px;margin-bottom:12px;color:var(--navy)}
+.mini-toc ol{margin:0;padding-left:20px;columns:2;column-gap:34px}
+@media(max-width:640px){.mini-toc ol{columns:1}}
+.mini-toc li{margin:6px 0;color:var(--ink-soft)}
+.mini-toc a{font-weight:600}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <div class="wrap row">
+    <div class="brand"><span class="dot">AI</span><span>AI 助教 · 評量工作流</span></div>
+    <button class="menu-btn" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+    <nav class="navlinks" id="nav">
+      <a href="#part1">學理基礎</a>
+      <a href="#part2">AI 出題</a>
+      <a href="#part3">AI 改題</a>
+      <a href="#part4">AI 解題</a>
+      <a href="#closing">落地行動</a>
+    </nav>
+  </div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">◆ 教師研習 · 智慧評量</span>
+    <h1>AI 助教時代的<br><span class="g">教學評量革命</span></h1>
+    <div class="sub">出題 · 改題 · 解題的智慧工作流</div>
+    <div class="pills">
+      <div class="pill"><b>①</b> AI 如何翻轉教師的教學評量日常</div>
+      <div class="pill"><b>②</b> 從自動化出題到手寫題智慧批改</div>
+      <div class="pill"><b>③</b> 大考趨勢與 AI 解題知識庫</div>
+    </div>
+    <div class="badges">
+      <div class="badge"><b>節省時間</b><span>把庶務交給 AI 助教</span></div>
+      <div class="badge"><b>專注互動</b><span>回歸引導探究與陪伴</span></div>
+      <div class="badge"><b>提升素養</b><span>命題品質更貼近大考</span></div>
+    </div>
+    <div class="meta">主辦：LM 工作室 ＆ 臺北市立麗山高中　林獻升老師｜適合教師播放講課，亦可線上自學閱讀</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- MINI TOC -->
+  <div class="mini-toc">
+    <h3>本頁導覽 · 四大支柱</h3>
+    <ol>
+      <li><a href="#part1">第一部分：評量變革的學理基礎</a></li>
+      <li><a href="#part2">第二部分：AI 輔助出題實務</a></li>
+      <li><a href="#part3">第三部分：AI 輔助改題與智慧批改</a></li>
+      <li><a href="#part4">第四部分：AI 輔助解題與自動化代理</a></li>
+      <li><a href="#closing">結語：AI 與教師的協同進化</a></li>
+      <li><a href="#action">你的 AI 落地行動方案</a></li>
+    </ol>
+  </div>
+
+  <p style="font-size:19px;color:var(--ink-soft);margin:8px 0 0">
+    108 課綱把「素養導向評量」推上教學現場的核心，卻也讓命題與批改的工作量倍增。這份講義示範一條完整的
+    <strong>AI 評量工作流</strong>：從<strong>出題、改題到解題</strong>，讓 AI 承擔重複、結構化的庶務，
+    把教師的時間釋放回「引導探究」與「師生互動」這些真正需要人的地方。以下內容依研習簡報全面重構，
+    並以評量專家視角補充更多<strong>提示詞範例、命題原則與實作說明</strong>。
+  </p>
+
+  <!-- ================= PART 1 ================= -->
+  <section class="part" id="part1">
+    <div class="part-head">
+      <div class="part-num">1</div>
+      <div class="t">
+        <div class="ey">Foundation</div>
+        <h2>評量變革的學理基礎</h2>
+        <p>在打開任何 AI 工具之前，教師必須先站穩「評量學理」。工具只是放大器——放大好的命題觀念，也會放大壞的。這一部分先釐清素養評量的本質、三大考試的命題趨勢，以及認知層次與難度的配置原則。</p>
+      </div>
+    </div>
+    <div class="part-divider"></div>
+
+    <!-- 1.1 痛點 -->
+    <div class="section" id="s-pain">
+      <div class="sec-title"><span class="bar"></span>108 課綱下，教師的「評量深淵」</div>
+      <p class="sec-lead">素養導向評量帶來教學進步，卻也讓命題與批改的時間成本急遽上升。先看清痛點，才知道 AI 該補在哪裡。</p>
+      <div class="grid g2">
+        <div class="card tl"><div class="ic">📝</div><h4>命題時間倍增</h4><p>素養題文字多、情境多、圖表多，一題往往要找素材、改寫情境、配圖表，命題時間是傳統記憶題的數倍。</p></div>
+        <div class="card tl"><div class="ic">🖊️</div><h4>批改極其耗時</h4><p>手寫非選題、計算題、國寫作文需逐份判讀邏輯與步驟，一個班改下來動輒數小時，教師負擔沉重。</p></div>
+        <div class="card tl"><div class="ic">💬</div><h4>難以個別化回饋</h4><p>批改已耗盡精力，往往只能打分數，缺乏時間為每位學生指出「概念漏洞」與「訂正方向」。</p></div>
+        <div class="card tl"><div class="ic">📈</div><h4>大考規格變動快</h4><p>會考、學測、分科的題型規格與趨勢年年更新，教師需要持續追蹤才能讓校內評量對齊大考。</p></div>
+      </div>
+      <div class="callout note"><span class="em">🎯</span><div><b>AI 的切入點：</b>上述四項痛點，恰好都是「重複、結構化、耗時」的工作——這正是 AI 助教最擅長承擔的部分。教師則保留「判斷情境是否真實、回饋是否有溫度」這類需要專業與人性的決策。</div></div>
+    </div>
+
+    <!-- 1.2 四個應用層次 -->
+    <div class="section" id="s-levels">
+      <div class="sec-title"><span class="bar"></span>教師與 AI 協同的四個應用層次</div>
+      <p class="sec-lead">導入 AI 不必一步到位。從最容易上手的「快速出題」開始，循序漸進走向「自動化代理人」，能力隨之升級。</p>
+      <div class="ladder">
+        <div class="rung"><div class="lv"><b>1</b>Level</div><div><h5>快速教材出題</h5><p>用 Kahoot!／Quizizz AI，把講義一鍵變成即時測驗題庫，適合課堂暖身與形成性評量。</p></div></div>
+        <div class="rung"><div class="lv"><b>2</b>Level</div><div><h5>提示詞工程與舊題改造</h5><p>掌握提示詞結構，把記憶型舊題以 Before／After 方式改造成情境化素養題。</p></div></div>
+        <div class="rung"><div class="lv"><b>3</b>Level</div><div><h5>新題設計與實驗／影音情境化命題</h5><p>從課外科學影片、課本實驗中提取素材，生成全新的探究題組與閱讀測驗。</p></div></div>
+        <div class="rung"><div class="lv"><b>4</b>Level</div><div><h5>視覺多模態出題與 AI 代理人</h5><p>上傳構造圖自動出題；由 AI 代理人一鍵完成規劃、出題、排版與輸出。</p></div></div>
+      </div>
+      <div class="callout tip"><span class="em">🌱</span><div><b>循序漸進，能力升級：</b>建議教師先在 Level 1–2 累積「與 AI 對話」的手感，再進入 Level 3–4。每往上一層，教師節省的時間越多，能投入教學設計的心力也越多。</div></div>
+    </div>
+
+    <!-- 1.3 素養四要素 -->
+    <div class="section" id="s-literacy">
+      <div class="sec-title"><span class="bar"></span>素養試題的四大靈魂要素</div>
+      <p class="sec-lead">一份好的素養題，不是「把題目變長、加個故事」。判斷是不是「真素養」，要看下列四要素是否到位。</p>
+      <div class="grid g2">
+        <div class="card nv"><h4><span class="num-chip">1</span>情境脈絡 Context</h4><p>情境必須是<strong>解題的必要條件</strong>，而非可有可無的裝飾。若把情境拿掉、題目照樣能解，那就是「假素養」。</p></div>
+        <div class="card nv"><h4><span class="num-chip">2</span>整合運用 Integration</h4><p>跨章節、跨學科概念的交叉整合，要求學生把分散的知識連結起來，而非單一知識點的背誦。</p></div>
+        <div class="card nv"><h4><span class="num-chip">3</span>能力表現 Performance</h4><p>用<strong>具體動詞</strong>（分析、推論、評估、論證）引導學生外顯其思考歷程，讓能力可被觀察、可被評分。</p></div>
+        <div class="card nv"><h4><span class="num-chip">4</span>態度與價值 Values</h4><p>在探究與思辨中融入倫理判斷或決策價值，呼應素養「知識、能力、態度」三位一體的精神。</p></div>
+      </div>
+      <div class="callout warn"><span class="em">⚠️</span><div><b>假素養自我檢核：</b>命完題後問自己三個問題——(1) 拿掉情境，題目還成立嗎？(2) 學生要「用」到情境中的哪個數據或線索？(3) 這題考的是「讀懂情境的能力」還是「單純的記憶」？三題都通過，才是合格的素養題。</div></div>
+    </div>
+
+    <!-- 1.4 大考趨勢 -->
+    <div class="section" id="s-trends">
+      <div class="sec-title"><span class="bar"></span>三大考試命題趨勢一次看懂</div>
+      <p class="sec-lead">校內評量要「對齊大考」，先掌握會考、學測、分科各自的命題語言。</p>
+
+      <div class="grid g3" style="margin-bottom:22px">
+        <div class="card">
+          <h4>🧭 國中教育會考</h4>
+          <p style="font-weight:800;color:var(--teal);font-size:22px;margin:6px 0 10px">三多一沒有</p>
+          <ul class="checklist">
+            <li>文字多、圖表多、情境多，沒有複雜計算</li>
+            <li>圖表題占比高：社會科逾五成、自然科達七至八成</li>
+            <li>跨科整合與雙文本對讀已成常態</li>
+            <li>高容錯率下仍要靠難題關卡拉開頂端鑑別度</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🎓 大學學測</h4>
+          <p style="font-weight:800;color:var(--teal);font-size:22px;margin:6px 0 10px">學術情境化＋混合題型</p>
+          <ul class="checklist">
+            <li>總閱讀量達約 13,000 字，須具備高效證據導向閱讀力</li>
+            <li>引入「混合題型」：同題組含選擇＋非選擇題</li>
+            <li>學術情境化：科普文、論文摘要、史料批判</li>
+            <li>鑑別機制：多文本邏輯辯證、語碼轉換、空間推理</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🔬 分科測驗</h4>
+          <p style="font-weight:800;color:var(--teal);font-size:22px;margin:6px 0 10px">鷹架式題組＋第一性原理</p>
+          <ul class="checklist">
+            <li>鷹架式：由淺入深的漸進性子題設計</li>
+            <li>引入陌生現象／舊課綱內容，考回歸第一性原理的能力</li>
+            <li>探究實作題不考標準答案，考科學家的思辨過程</li>
+            <li>非選擇題配分大增，要求精確使用學術語言論述</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout note"><span class="em">🧩</span><div><b>學測混合題型的典型結構：</b>「情境／多文本材料（Context）」 → 「Q1 選擇：理解與擷取訊息」 → 「Q2 選擇：統整、分析、評價」 → 「Q3 非選：論述、推理、證據運用與創造性表達」。同一題組內結合選擇與非選，能同時測量思考深度與表達能力。</div></div>
+
+      <div class="callout tip"><span class="em">🏔️</span><div><b>分科的三層認知金字塔：</b>由底層到頂層依序是「① 概念回想（基礎理解與記憶）→ ② 變因分析（分析情境、建立關聯、推理判斷）→ ③ 批判評鑑（整合證據、提出論點、評鑑與創新）」。命題時刻意在題組中鋪陳這三層，就能自然形成鷹架。</div></div>
+    </div>
+
+    <!-- 1.5 命題計畫 -->
+    <div class="section" id="s-blueprint">
+      <div class="sec-title"><span class="bar"></span>命題計畫：認知層次與難度配置</div>
+      <p class="sec-lead">好考卷來自「命題藍圖（雙向細目表）」。用布魯姆認知層次 C1–C6 對照課程重點，先規劃比例，再動筆出題。</p>
+
+      <div class="grid g4" style="margin-bottom:20px">
+        <div class="card"><div class="ic">🧠</div><h4>C1–C6 對照</h4><p>素養題主力落在 C3 應用與 C4 分析，而非停留在 C1 記憶。</p></div>
+        <div class="card"><div class="ic">🎯</div><h4>避免僅測 C1–C2</h4><p>記憶性定義題比例要控制，著重 C4 分析與 C5 評鑑。</p></div>
+        <div class="card"><div class="ic">📊</div><h4>依考試分配難度</h4><p>針對段考、會考、學測不同目的，科學配置易中難比例。</p></div>
+        <div class="card"><div class="ic">✅</div><h4>雙向細目表對齊</h4><p>確保評量覆蓋面與核心概念相符，不漏考、不偏重。</p></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>層次</th><th>名稱</th><th>能力說明</th><th>命題重點</th>
+            <th>段考（校內）</th><th>會考</th><th>學測</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><b>C1</b></td><td>記憶 <span class="tag base">基礎</span></td><td>記住事實、定義、名詞</td><td>基礎事實、名詞辨識</td><td>10–15%</td><td>10–15%</td><td>5–10%</td></tr>
+            <tr><td><b>C2</b></td><td>理解 <span class="tag base">基礎</span></td><td>理解概念、解釋、舉例</td><td>概念理解、意義說明</td><td>15–20%</td><td>20–25%</td><td>15–20%</td></tr>
+            <tr><td><b>C3</b></td><td>應用 <span class="tag core">主力</span></td><td>運用知識解決問題</td><td>情境應用、解決問題</td><td>30–35%</td><td>30–35%</td><td>25–30%</td></tr>
+            <tr><td><b>C4</b></td><td>分析 <span class="tag core">主力</span></td><td>分析關係、比較、分類</td><td>資科分析、圖表判讀</td><td>25–30%</td><td>20–25%</td><td>30–35%</td></tr>
+            <tr><td><b>C5</b></td><td>評鑑 <span class="tag adv">進階</span></td><td>評估證據、判斷優劣</td><td>論證評估、觀點判斷</td><td>10–15%</td><td>5–10%</td><td>10–15%</td></tr>
+            <tr><td><b>C6</b></td><td>創造 <span class="tag adv">進階</span></td><td>設計方案、提出創新</td><td>開放探究、方案設計</td><td>5–10%</td><td>5% 以下</td><td>5% 以下</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip"><span class="em">⭐</span><div><b>設計原則：</b>依課程目標與學習重點，調整各層次與難度比例，兼顧「鑑別度」與「學習促進」兩大功能。實務上可先用這張表當作命題藍圖，把每一題標上 C 層次，出完後檢查比例是否符合預定配置。</div></div>
+
+      <div class="prompt"><span class="lbl">提示詞範例 · 命題藍圖</span>
+<span class="c"># 角色</span>
+你是熟悉 108 課綱素養導向評量的資深命題專家。
+<span class="c"># 任務</span>
+請為「高二 生物・循環系統」單元設計一份段考雙向細目表。
+<span class="c"># 規格</span>
+- 全卷 25 題，總分 100 分
+- 依布魯姆層次配置：<span class="k">C1 12%、C2 18%、C3 32%、C4 26%、C5 8%、C6 4%</span>
+- 每列標明：題號、對應學習重點、認知層次、題型、配分
+- 素養題（含情境）至少占 60%
+<span class="c"># 輸出</span>
+以表格呈現，最後附上「本卷難度分布與鑑別度預估」一段說明。</div>
+    </div>
+  </section>
+
+  <!-- ================= PART 2 ================= -->
+  <section class="part" id="part2">
+    <div class="part-head">
+      <div class="part-num">2</div>
+      <div class="t">
+        <div class="ey">Item Writing</div>
+        <h2>AI 輔助出題實務</h2>
+        <p>掌握「與 AI 對話的黃金結構」後，出題就從苦工變成協作。這一部分示範快速出題、影音／實驗／視覺情境化命題、模型選用、誘答選項設計，以及把記憶題升級為素養題的具體做法。</p>
+      </div>
+    </div>
+    <div class="part-divider"></div>
+
+    <!-- 2.1 黃金結構 -->
+    <div class="section" id="s-prompt">
+      <div class="sec-title"><span class="bar"></span>如何與 AI 對話？出題提示詞的黃金結構</div>
+      <p class="sec-lead">越具體、越清楚的提示詞，AI 輸出的試題品質越高。掌握四大關鍵要素，讓 AI 精準理解你的需求。</p>
+      <div class="flow">
+        <div class="step"><div class="n">1</div><h5>角色設定</h5><p>「我是台灣高中生物老師，請以高中學生程度……」讓 AI 理解你的身分與對象，設定專業視角。</p></div>
+        <div class="step"><div class="n">2</div><h5>任務要求</h5><p>針對指定單元，請出多選題／閱讀題組。明確說明出題內容、題型與核心學習重點。</p></div>
+        <div class="step"><div class="n">3</div><h5>格式指定</h5><p>明確規定選項數量、正確答案、詳解格式。規範輸出結構，確保內容一致、好使用。</p></div>
+        <div class="step"><div class="n">4</div><h5>目標與限制</h5><p>「不要出現無效的干擾選項，確保情境非裝飾性。」設定品質標準與限制，提升信度與效度。</p></div>
+      </div>
+
+      <div class="prompt"><span class="lbl">可直接複製 · 通用出題模板</span>
+<span class="c"># 角色</span>　我是台灣高中生物老師，熟悉 108 課綱素養導向評量。
+<span class="c"># 對象</span>　高二自然組學生，程度中上。
+<span class="c"># 任務</span>　針對「光合作用的光反應與碳反應」，出 3 題單選 + 1 組閱讀題組（3 小題）。
+<span class="c"># 認知層次</span>　單選聚焦 C3 應用、C4 分析；閱讀題組須含一題 C5 評鑑。
+<span class="c"># 情境要求</span>　情境須為解題必要條件（拿掉情境題目不成立）；可用真實科學數據或圖表描述。
+<span class="c"># 格式</span>
+  - 每題 5 個選項（A–E），單選；正確答案隨機分布
+  - 每題附「詳解」與「對應迷思概念」
+  - 干擾選項須對應學生常見錯誤，<span class="k">不得有 0% 誘答率的無效選項</span>
+<span class="c"># 輸出</span>　先出「學生版」，再出「教師版（含答案與詳解）」。</div>
+      <div class="callout tip"><span class="em">💡</span><div><b>小技巧：</b>把上面的模板存成一份「常用提示詞」文件，每次只改單元名稱與題數即可。這就是後面 Level 4 要做的「客製化 Bot」的雛形。</div></div>
+    </div>
+
+    <!-- 2.2 快速出題工具 -->
+    <div class="section" id="s-quick">
+      <div class="sec-title"><span class="bar"></span>一鍵生成：Kahoot! AI 與 Quizizz AI</div>
+      <p class="sec-lead">最容易上手的入門層。把講義丟進去，AI 幾秒鐘生成一整套即時互動測驗，特別適合課堂暖身與形成性評量。</p>
+      <div class="grid g2">
+        <div class="card nv">
+          <h4>🎮 Kahoot! AI</h4>
+          <p style="margin-bottom:10px">直接上傳講義 PDF，AI 自動分析內容重點並一鍵產出即時評量互動遊戲。</p>
+          <div class="flow" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">1 上傳 PDF</h5><p style="font-size:15px">課堂講義或教材</p></div>
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">2 AI 分析</h5><p style="font-size:15px">解析重點生成題目</p></div>
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">3 產出遊戲</h5><p style="font-size:15px">即時互動作答</p></div>
+          </div>
+          <p style="margin-top:10px;color:var(--teal);font-weight:700;font-size:16.5px">特色：操作直覺、快速生成、即時互動</p>
+        </div>
+        <div class="card nv">
+          <h4>🧩 Quizizz AI（Wayground）</h4>
+          <p style="margin-bottom:10px">支援網頁連結、YouTube 教學影片出題，大幅拓寬素材來源。</p>
+          <div class="flow" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">1 匯入素材</h5><p style="font-size:15px">網址／影片／文字</p></div>
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">2 AI 生成</h5><p style="font-size:15px">自動生成多元題型</p></div>
+            <div class="step" style="box-shadow:none;padding:12px"><h5 style="font-size:16px;margin:2px 0 3px">3 發布測驗</h5><p style="font-size:15px">學生即時作答</p></div>
+          </div>
+          <p style="margin-top:10px;color:var(--teal);font-weight:700;font-size:16.5px">特色：來源廣泛、多元題型、數據分析完善</p>
+        </div>
+      </div>
+      <div class="callout note"><span class="em">📊</span><div><b>學生端回饋：</b>以遊戲化界面即時了解學習狀況——遊戲化體驗、即時排名、立即回饋、激發學習動機，能明顯提升課堂專注度與參與度。這類工具最適合當「課中檢核」，快速抓出全班的易錯概念。</div></div>
+    </div>
+
+    <!-- 2.3 Edcafe -->
+    <div class="section" id="s-edcafe">
+      <div class="sec-title"><span class="bar"></span>智慧診斷：Edcafe AI 與個人化學習回饋</div>
+      <p class="sec-lead">比「給分數」更進一步——在學生回答後提供 AI Feedback，引導反思而非只給標準答案。</p>
+      <div class="grid g2">
+        <ul class="checklist">
+          <li>不只提供測驗，更在學生回答後提供 <b>AI Feedback</b></li>
+          <li>針對學生的回答給予個人化建議與引導，幫助釐清盲點</li>
+          <li>比起只給標準答案，AI Feedback 能引導學生進行反思</li>
+          <li>提供教師完整的學習數據，快速掌握班級易錯概念</li>
+        </ul>
+        <div class="card" style="background:#f8fafc">
+          <h4 style="font-size:18px">🔍 個人化回饋示例</h4>
+          <p style="font-size:16.5px"><b>學生選：</b>緯度位置影響（錯）　<b>正解：</b>海陸熱力性質差異</p>
+          <p style="font-size:16.5px;margin-top:8px"><b>引導思考：</b>「為什麼夏季時陸地比海洋熱得快，冬季又冷得快？這種差異如何影響空氣流動方向？」</p>
+          <p style="font-size:16.5px;margin-top:8px"><b>個人化建議：</b>複習「海陸熱力性質差異」與「季風成因」的關聯，並附延伸學習資源。</p>
+        </div>
+      </div>
+      <div class="callout tip"><span class="em">🧭</span><div><b>評量觀點：</b>這正是「形成性評量（Assessment <i>for</i> Learning）」的精神——評量的目的不是排序，而是<strong>促進學習</strong>。AI 讓「即時、個別化的引導回饋」第一次變得可規模化。</div></div>
+    </div>
+
+    <!-- 2.4 情境化命題三法 -->
+    <div class="section" id="s-context">
+      <div class="sec-title"><span class="bar"></span>情境化命題三法：影音 · 實驗 · 視覺</div>
+      <p class="sec-lead">素養題的核心是「真實情境」。AI 讓教師能快速把課外影音、課本實驗、構造圖表轉成高品質情境題。</p>
+
+      <h4 style="margin:6px 0 10px;color:var(--navy)">① 影音命題：把 YouTube 科學影片變成閱讀測驗</h4>
+      <div class="flow" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="step"><div class="n">1</div><h5>選擇科學影片</h5><p>課外有趣的科學影片（如北美鹽沼天牛的生存機制）。</p></div>
+        <div class="step"><div class="n">2</div><h5>AI 擷取與摘要</h5><p>抓取影片逐字稿並整理成重點摘要。</p></div>
+        <div class="step"><div class="n">3</div><h5>生成結構化題目</h5><p>結合生物學基礎知識，生成結構化閱讀測驗。</p></div>
+      </div>
+      <div class="callout tip" style="margin-top:14px"><span class="em">⏱️</span><div>教師不再需要辛苦手動打字，快速把新資訊轉為題目，節省時間、提升效率，也讓試題永遠有新鮮的時事情境。</div></div>
+
+      <h4 style="margin:26px 0 10px;color:var(--navy)">② 實驗命題：把課本實驗轉為探究題組</h4>
+      <p class="sec-lead" style="margin-bottom:14px">把實驗步驟（如澱粉檢測、酵素實驗）輸入 AI，它能讀懂操縱變因、控制變因與觀測指標，產生「考查實驗設計缺陷、變因控制或實驗優化」的探究題組。</p>
+      <div class="grid g2">
+        <div class="card" style="background:#f8fafc">
+          <h4 style="font-size:18px">🧪 課本實驗：澱粉的檢測</h4>
+          <p style="font-size:16.5px"><b>操縱變因：</b>溶液種類（澱粉液／葡萄糖液／蒸餾水）<br>
+          <b>控制變因：</b>碘液滴數、溶液體積、搖勻時間、觀察時間<br>
+          <b>觀測指標：</b>溶液顏色變化（藍黑色／無明顯變化）</p>
+        </div>
+        <div class="card">
+          <h4 style="font-size:18px">🤖 AI 生成的探究題組</h4>
+          <ol style="margin:0;padding-left:18px;color:var(--ink-soft);font-size:16.5px;line-height:1.9">
+            <li><b>實驗設計缺陷題：</b>可能影響結果準確性的因素有哪些？</li>
+            <li><b>變因控制題：</b>若要比較不同濃度澱粉液的影響，如何重新設計？</li>
+            <li><b>結果推論題：</b>若某試管出現淡藍色，可能原因是什麼？</li>
+            <li><b>實驗優化題：</b>如何改進使結果更準確、操作更安全或更有效率？</li>
+          </ol>
+        </div>
+      </div>
+
+      <h4 style="margin:26px 0 10px;color:var(--navy)">③ 視覺出題：讓圖表、構造圖自動出題</h4>
+      <p class="sec-lead" style="margin-bottom:14px">使用 Gemini 等多模態視覺 AI 的圖像識別能力，直接上傳課本構造圖（如心臟瓣膜與心房）、地圖或統計圖表，AI 識別圖中標示（A、B、C）並針對特定結構出題，解決過去圖表題要手動描圖或辛苦排版的痛點。</p>
+      <div class="prompt"><span class="lbl">提示詞範例 · 視覺多模態出題</span>
+<span class="c"># 我上傳了一張心臟構造示意圖，圖中標示 A、B、C 三個結構。</span>
+請你：
+1. 先辨識 A、B、C 分別是什麼構造。
+2. 針對每個標示各出一題單選，考「構造名稱 + 主要功能」。
+3. 其中至少一題要考「構造與功能的關聯」（例如：為什麼此處管壁較厚？）。
+4. 每題 4 個選項，附正解與詳解，干擾選項須符合學生常見混淆。</div>
+      <div class="callout note"><span class="em">👁️</span><div><b>多模態視覺 AI 的優勢：</b>精準辨識圖中標示與結構關係、快速生成多層次情境化試題，讓「看圖判讀」這種最貼近會考自然科（圖表題占七至八成）的題型變得容易大量生產。</div></div>
+    </div>
+
+    <!-- 2.5 模型評比 -->
+    <div class="section" id="s-models">
+      <div class="sec-title"><span class="bar"></span>出題工具箱：各大 AI 模型能力評比</div>
+      <p class="sec-lead">沒有「最好」的模型，只有「最適合某任務」的模型。依命題需求選工具，事半功倍。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>評比維度</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th><th>Perplexity／Felo</th></tr></thead>
+          <tbody>
+            <tr><td>指令理解與執行力</td><td>★★★★★ 指令執行力強</td><td>★★★★☆ 理解細膩、遵循佳</td><td>★★★★☆ 理解快、回應流暢</td><td>★★★★☆ 聚焦資訊</td></tr>
+            <tr><td>命題品質與嚴謹性</td><td>★★★★☆ 結構清晰穩定</td><td>★★★★★ 嚴謹度高、邏輯強</td><td>★★★★☆ 命題品質良好</td><td>★★★☆☆ 時事／研究導向佳</td></tr>
+            <tr><td>長文本處理能力</td><td>★★★★☆ 中長文本佳</td><td>★★★★★ 長文本最佳</td><td>★★★★☆ 長文本處理好</td><td>★★★☆☆ 普通</td></tr>
+            <tr><td>圖表與視覺題能力</td><td>★★★☆☆ 視覺理解中等</td><td>★★★☆☆ 視覺能力中等</td><td>★★★★★ 視覺與圖表最佳</td><td>★★★☆☆ 中等</td></tr>
+            <tr><td>即時資訊與時效性</td><td>知識截止於訓練時間</td><td>知識截止於訓練時間</td><td>知識截止於訓練時間</td><td>★★★★★ 即時連網、資訊最新</td></tr>
+            <tr><td>多元題型支援度</td><td>★★★★☆ 支援多元</td><td>★★★★★ 適合複雜命題</td><td>★★★★☆ 圖表與情境優</td><td>★★★★☆ 適合時事探究</td></tr>
+            <tr><td>非選／主觀題批改</td><td>★★★★☆ 批改穩定</td><td>★★★★★ 論述批改優異</td><td>★★★★☆ 非選批改優</td><td>★★★☆☆ 中等</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid g4" style="margin-top:16px">
+        <div class="card tl"><h4 style="font-size:17px">ChatGPT</h4><p>適合常規、結構化命題，指令執行力強。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">Claude</h4><p>長文本、跨文本對讀與最嚴謹命題的第一選擇。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">Gemini</h4><p>具備優異視覺能力，圖表題與非選批改優。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">Perplexity／Felo</h4><p>即時連網，適合時事與最新科學研究出題。</p></div>
+      </div>
+    </div>
+
+    <!-- 2.6 誘答選項 -->
+    <div class="section" id="s-distractor">
+      <div class="sec-title"><span class="bar"></span>拒絕瑕疵：如何設計有效的誘答選項</div>
+      <p class="sec-lead">選擇題的靈魂在「干擾選項」。無效的干擾選項會讓試題失去鑑別力——這正是 AI 能協助檢核與優化的地方。</p>
+      <div class="ba">
+        <div class="box before">
+          <span class="lbl">✕ 常見瑕疵</span>
+          <ul class="checklist crosslist" style="gap:8px">
+            <li><b>長度線索：</b>正確答案明顯長於干擾選項，容易被猜中</li>
+            <li><b>似真性不足：</b>錯誤選項缺乏迷思概念，無法反映真實思考</li>
+            <li><b>無效選項存在：</b>0% 誘答率的選項，無法診斷學生問題</li>
+            <li><b>答案位置固定：</b>正解常在固定位置，形成排列暗示</li>
+          </ul>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box after">
+          <span class="lbl">✓ AI 修正策略</span>
+          <ul class="checklist" style="gap:8px">
+            <li><b>控制選項長度：</b>正解與干擾選項長度相近</li>
+            <li><b>設計似真性誘答：</b>依學生常見迷思或計算錯誤設計</li>
+            <li><b>檢測並優化：</b>透過試作與數據刪除／調整無效選項</li>
+            <li><b>隨機分散位置：</b>預防數字排列暗示</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prompt"><span class="lbl">提示詞範例 · 誘答選項健檢</span>
+<span class="c"># 任務</span>　請幫我健檢以下這題的四個選項。
+<span class="c"># 檢核項目</span>
+  1. 正解是否明顯比干擾選項長／短？
+  2. 每個干擾選項各對應「哪一種學生迷思或計算錯誤」？若說不出來，代表是無效選項。
+  3. 是否有選項太明顯錯、不可能有人選？
+  4. 建議如何改寫，讓四個選項的誘答力更平均。
+<span class="muted2">（貼上你的題目與選項）</span></div>
+    </div>
+
+    <!-- 2.7 Before/After -->
+    <div class="section" id="s-upgrade">
+      <div class="sec-title"><span class="bar"></span>從記憶到理解：把記憶題升級為素養題</div>
+      <p class="sec-lead">同一個知識點，可以問得很淺，也可以問得很有素養。關鍵是加入「真實情境 × 圖表數據 × 高層次思考」。</p>
+      <div class="ba">
+        <div class="box before">
+          <span class="lbl">Before · 傳統記憶題</span>
+          <p style="font-weight:700;margin:0 0 8px">下列何者為光合作用的主要場所？</p>
+          <div class="opt x">(A) 細胞核</div>
+          <div class="opt x">(B) 粒線體</div>
+          <div class="opt">(C) 葉綠體　✓</div>
+          <div class="opt x">(D) 液胞</div>
+          <p style="font-size:15.5px;color:var(--muted);margin-top:10px">單一知識點・直接記憶即可作答・低層次認知</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box after">
+          <span class="lbl">After · 情境化素養題</span>
+          <p style="font-weight:700;margin:0 0 8px">全球氣候變遷導致高溫乾旱頻率增加，研究團隊探討不同 CO₂ 濃度（200／400／800 ppm）對植物光合速率的影響（如附圖）。</p>
+          <p style="font-size:16.5px;margin:0">根據圖中數據，<b>推論</b>在未來高 CO₂ 環境下，植物光合作用可能出現的變化與限制因子，並說明你的理由。</p>
+          <p style="font-size:15.5px;color:#0d6b64;margin-top:10px;font-weight:600">真實情境（氣候變遷）× 圖表判讀 × 多重概念整合 × 高層次思考（分析、推論、評估）</p>
+        </div>
+      </div>
+      <div class="callout tip"><span class="em">🌍</span><div><b>核心理念：</b>培養「帶得走的能力」，面對真實世界的挑戰。把 Before 題交給 AI，只要一句「請把這題改造成含真實情境與圖表數據的素養題，並提高到 C4–C5 層次」，就能快速得到 After 版。</div></div>
+    </div>
+
+    <!-- 2.8 題型轉換 -->
+    <div class="section" id="s-convert">
+      <div class="sec-title"><span class="bar"></span>題型轉換：把選擇題變為手寫問答題</div>
+      <p class="sec-lead">選擇題有「消去法猜答」的漏洞。轉成非選問答題，更能測出學生的真實理解與表達力。</p>
+      <div class="ba">
+        <div class="box before">
+          <span class="lbl">原題型 · 選擇題</span>
+          <p style="font-size:16.5px;margin:0 0 8px">植物葉片光合作用產生的葡萄糖會運送到根部，供根部生長與呼吸使用。下列何者最能解釋此現象？</p>
+          <div class="opt x">(A) 根部能自行製造葡萄糖</div>
+          <div class="opt">(B) 葡萄糖可透過韌皮部運輸　✓</div>
+          <div class="opt x">(C) 根部可直接吸收土壤中的葡萄糖</div>
+          <div class="opt x">(D) 根部具葉綠體，可進行光合作用</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="box after">
+          <span class="lbl">新題型 · 手寫問答題</span>
+          <p style="font-size:16.5px;margin:0 0 10px">植物葉片光合作用所產生的葡萄糖，會運送到根部供生長與呼吸使用。<b>請說明此現象發生的原因，並完整闡述其因果關係。</b></p>
+          <div style="background:#fff;border:1px dashed var(--teal-line);border-radius:10px;padding:14px;color:var(--muted);font-size:15.5px">請作答：____________________<br>____________________________</div>
+        </div>
+      </div>
+      <div class="grid g4" style="margin-top:16px">
+        <div class="card"><div class="ic">🚫</div><h4 style="font-size:17px">去除選項暗示</h4><p>要求寫出完整因果邏輯關係。</p></div>
+        <div class="card"><div class="ic">🔍</div><h4 style="font-size:17px">測出真實理解</h4><p>而非靠消去法猜中答案。</p></div>
+        <div class="card"><div class="ic">🏷️</div><h4 style="font-size:17px">設計關鍵詞</h4><p>如「養分吸收、碳交換」作為評分對照。</p></div>
+        <div class="card"><div class="ic">💬</div><h4 style="font-size:17px">訓練表達力</h4><p>有助訓練學生的科學論述邏輯。</p></div>
+      </div>
+      <div class="callout note"><span class="em">🔑</span><div><b>配套關鍵：</b>轉成非選題後，一定要同步設計「評分關鍵詞／Rubrics」，否則批改會流於主觀。這正是下一部分要處理的問題。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= PART 3 ================= -->
+  <section class="part" id="part3">
+    <div class="part-head">
+      <div class="part-num">3</div>
+      <div class="t">
+        <div class="ey">Grading</div>
+        <h2>AI 輔助改題與智慧批改</h2>
+        <p>非選題批改最耗時、也最容易「因人因時而異」。只要先把評分標準拆成階段式 Rubrics，AI 就能穩定、一致地協助批改手寫考卷、國寫作文，甚至一鍵完成全班。</p>
+      </div>
+    </div>
+    <div class="part-divider"></div>
+
+    <!-- 3.1 Rubrics -->
+    <div class="section" id="s-rubrics">
+      <div class="sec-title"><span class="bar"></span>評改標準化：階段式 Rubrics 設計</div>
+      <p class="sec-lead">AI 批改的前提是「精確的給分規準」。把答案拆解為概念識別、推論過程、結論表達等階梯，每一階梯設定明確給分條件，確保批改一致。</p>
+      <div class="grid g3">
+        <div class="card nv"><h4><span class="num-chip">1</span>概念識別（2 分）</h4><p style="margin-bottom:8px">能正確辨識題目核心概念、指出關鍵條件或已知資訊。</p><p style="font-size:15.5px;color:var(--muted)">給分：符合以上得 2 分；部分正確得 1 分；皆未符合得 0 分。</p></div>
+        <div class="card nv"><h4><span class="num-chip">2</span>推論過程（2 分）</h4><p style="margin-bottom:8px">列出合理的推理步驟或方法，邏輯連貫、步驟正確或完整。</p><p style="font-size:15.5px;color:var(--muted)">給分：符合以上得 2 分；部分正確得 1 分；皆未符合得 0 分。</p></div>
+        <div class="card nv"><h4><span class="num-chip">3</span>結論表達（1 分）</h4><p style="margin-bottom:8px">得出正確結論或答案，表達清楚，單位或格式正確。</p><p style="font-size:15.5px;color:var(--muted)">給分：符合得 1 分；不完整或錯誤得 0 分。</p></div>
+      </div>
+      <div class="pull" style="margin-top:18px;padding:22px 26px;font-size:21px">總分 5 分 · 依三階段累加，確保評分客觀一致，提升批改信度<small>學生也能依 Rubrics 清楚知道自己失分的環節，讓分數變成「可學習的回饋」。</small></div>
+      <div class="prompt"><span class="lbl">提示詞範例 · 生成 Rubrics</span>
+<span class="c"># 任務</span>　請為下列非選題設計「階段式評分規準（Rubrics）」，總分 5 分。
+<span class="c"># 拆解階梯</span>　概念識別、推論過程、結論表達三階，各自寫出「滿分／部分／零分」的判準。
+<span class="c"># 評分關鍵詞</span>　列出「必須出現才給分」的關鍵詞（例：韌皮部、運輸、呼吸作用）。
+<span class="c"># 用途</span>　此規準將提供給 AI 進行手寫作答的視覺批改，請確保條件明確、可機器判讀。
+<span class="muted2">（貼上你的非選題題目與參考答案）</span></div>
+    </div>
+
+    <!-- 3.2 手寫批改 -->
+    <div class="section" id="s-handwrite">
+      <div class="sec-title"><span class="bar"></span>手寫考卷批改：AI 視覺評分實務</div>
+      <p class="sec-lead">拍照上傳學生手寫考卷（含文字與算式），AI 進行圖像文字識別、依 Rubrics 給分，並產出個別化回饋。</p>
+      <div class="flow">
+        <div class="step"><div class="n">1</div><h5>拍照上傳</h5><p>學生手寫考卷照片，包含文字與算式。</p></div>
+        <div class="step"><div class="n">2</div><h5>載入規準</h5><p>AI 載入評分原則與 Rubrics，進行圖像文字識別與理解。</p></div>
+        <div class="step"><div class="n">3</div><h5>自動給分</h5><p>自動判斷學生答案並給分，回傳得分細項。</p></div>
+        <div class="step"><div class="n">4</div><h5>個別化回饋</h5><p>指出學生的概念漏洞與訂正建議。</p></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card" style="background:#f8fafc">
+          <h4 style="font-size:18px">📄 批改結果示例（計算題）</h4>
+          <p style="font-size:16.5px;margin:0"><b>第 4 題　概念：不等式的完整表達</b><br>回饋：解不等式時需保留等號含邊界值。<br>建議：正確答案為 x ≥ 4，需保留等號的意義。<br>訂正：2x + 3 ≥ 11 ⇒ x ≥ 4。</p>
+        </div>
+        <div class="card" style="background:#f8fafc">
+          <h4 style="font-size:18px">📐 批改結果示例（單位）</h4>
+          <p style="font-size:16.5px;margin:0"><b>第 5 題　概念：單位與完整作答</b><br>回饋：求長度需寫出單位，答案才完整。<br>建議：斜邊長 c = 5，應寫為「公分（cm）」。<br>訂正：c = 5 cm。</p>
+        </div>
+      </div>
+      <div class="callout tip"><span class="em">🏆</span><div><b>表現優異回饋：</b>「在計算、解方程式與因式分解表現良好，概念清楚，請繼續保持！」——AI 不只挑錯，也能給予肯定，並把每份考卷「已存入解題知識庫與學習歷程」，供後續複習使用。</div></div>
+    </div>
+
+    <!-- 3.3 國寫批改 -->
+    <div class="section" id="s-essay">
+      <div class="sec-title"><span class="bar"></span>國寫作文批改：AI 等級評閱實踐</div>
+      <p class="sec-lead">輸入國文寫作原卷 PDF 影像，依大考中心評分原則（內容、結構、表達）進行三維度評閱，提供精確等第與詳細評語。</p>
+      <div class="grid g2">
+        <ul class="checklist">
+          <li>輸入國文寫作（國寫）原卷 PDF 影像檔案</li>
+          <li>依大考中心評分原則進行「內容・結構・表達」三維度評閱</li>
+          <li>提供精確等第（如 A+、A、B+）並生成詳細分析評語</li>
+          <li>自動檢出邏輯矛盾、換位思考不足，給予誠懇有溫度的指引</li>
+        </ul>
+        <div class="card" style="background:#f8fafc">
+          <h4 style="font-size:18px">📊 三維度評閱示例</h4>
+          <p style="font-size:16.5px;margin:0 0 6px"><b>內容 Content：</b>4.5／5　立意深刻，結構完整<br>
+          <b>結構 Structure：</b>4.2／5　語言流暢<br>
+          <b>表達 Expression：</b>4.0／5　思辨與表達良好</p>
+          <p style="font-size:16.5px;margin:0"><b>綜合等第：</b><span style="color:var(--teal);font-weight:800">A+（優秀）</span></p>
+          <p style="font-size:15.5px;color:var(--muted);margin-top:8px">主要建議：可進一步強化論證深度，並補充多元觀點以提升說服力。</p>
+        </div>
+      </div>
+      <div class="callout warn"><span class="em">⚠️</span><div><b>使用界線：</b>作文評閱涉及價值判斷與文學品味，AI 適合當「第一輪初評與診斷」，最終等第仍應由教師確認。把 AI 當作幫你抓邏輯漏洞、給學生即時回饋的助手，而非取代教師的專業判斷。</div></div>
+    </div>
+
+    <!-- 3.4 Gradescope -->
+    <div class="section" id="s-gradescope">
+      <div class="sec-title"><span class="bar"></span>Gradescope：師生評量的智慧助手</div>
+      <p class="sec-lead">全班批改的效率利器。掃描上傳後，AI 把「相同手寫答案」智慧分組，一鍵批改全班，並即時呈現答題數據分析。</p>
+      <div class="flow">
+        <div class="step"><div class="n">1</div><h5>掃描上傳</h5><p>學生作答並掃描上傳全班考卷。</p></div>
+        <div class="step"><div class="n">2</div><h5>智慧分類</h5><p>AI 把相同手寫答案歸為一組（組別 A／B／C…）。</p></div>
+        <div class="step"><div class="n">3</div><h5>一鍵批改</h5><p>套用 Rubric 評分規準，一鍵批改全班。</p></div>
+        <div class="step"><div class="n">4</div><h5>即時分析</h5><p>每題答對率與全班錯題分布即時呈現。</p></div>
+      </div>
+      <div class="grid g4" style="margin-top:16px">
+        <div class="card"><div class="ic">🗂️</div><h4 style="font-size:17px">考卷智慧分類</h4><p>相同答案歸組，一鍵批改全班。</p></div>
+        <div class="card"><div class="ic">⚙️</div><h4 style="font-size:17px">動態調整規準</h4><p>隨時修改 Rubrics，全部考卷自動重新計分。</p></div>
+        <div class="card"><div class="ic">📈</div><h4 style="font-size:17px">答題數據分析</h4><p>即時產出答對率與全班錯題分布。</p></div>
+        <div class="card"><div class="ic">⏱️</div><h4 style="font-size:17px">縮減閱卷時間</h4><p>提升非選題評分的公正性與一致性。</p></div>
+      </div>
+      <div class="callout note"><span class="em">📉</span><div><b>資料驅動教學：</b>錯題分布（例如：概念錯誤 42%、計算錯誤 33%、粗心／抄寫錯誤 15%）能直接告訴你「下一節課該補什麼」。批改不再只是給分，而是產出教學決策的數據。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= PART 4 ================= -->
+  <section class="part" id="part4">
+    <div class="part-head">
+      <div class="part-num">4</div>
+      <div class="t">
+        <div class="ey">Solving &amp; Agents</div>
+        <h2>AI 輔助解題與自動化代理</h2>
+        <p>出題、改題之後，是「解題與知識庫」。這一部分把 AI 從單次工具升級為「班級專屬解題助教」與「AI 代理人」——一鍵產出詳解、建立解題 Bot，甚至讓 AI 自動完成整份試卷的規劃、出題、排版與輸出。</p>
+      </div>
+    </div>
+    <div class="part-divider"></div>
+
+    <!-- 4.1 一鍵解析 -->
+    <div class="section" id="s-solve">
+      <div class="sec-title"><span class="bar"></span>一鍵解析：考卷詳解與概念庫建立</div>
+      <p class="sec-lead">把試卷與標準答案輸入 AI，一鍵產出每題詳解、分析核心概念與知識點分布，並生成給學生訂正用的「班級考前重點複習指引」。</p>
+      <div class="grid g3">
+        <div class="card tl"><div class="ic">📥</div><h4>輸入</h4><p>考試試卷 PDF ＋ 標準答案 PDF（題目配置與正確答案）。</p></div>
+        <div class="card tl"><div class="ic">🧠</div><h4>AI 智慧解析引擎</h4><p>逐題詳解生成、概念與知識點分析、重點複習指引產出。</p></div>
+        <div class="card tl"><div class="ic">📤</div><h4>輸出成果</h4><p>考卷詳解（Word，含解題步驟與延伸補充）＋ 班級考前重點複習指引（圖檔）。</p></div>
+      </div>
+      <div class="callout tip"><span class="em">⚡</span><div>一鍵完成解析與概念整理，<b>節省時間 × 提升品質 × 促進學習成效</b>，幫助教師擺脫手動打詳解的繁重文書工作。</div></div>
+    </div>
+
+    <!-- 4.2 115趨勢 -->
+    <div class="section" id="s-115">
+      <div class="sec-title"><span class="bar"></span>趨勢透視：115 學測自然科深度分析</div>
+      <p class="sec-lead">以數據洞察命題趨勢，精準調整教學與評量策略。自然科總分 60 分，生物、物理、化學、地科各占 25%（各 15 分），四科均衡配置。</p>
+      <div class="grid g2">
+        <div class="card nv"><h4>🔎 難度與鑑別分析</h4><p>分析各科題型與分數分布，解析各科難易度與區辨度表現，自動提煉高頻考查核心概念與探究實作命題趨勢。</p></div>
+        <div class="card nv"><h4>🧩 「寫不完」題型解構</h4><p>發現自然科高難度題型占比，分析長題型時間分配與得分關鍵，提供實試應用策略，解構學生「寫不完」的困境。</p></div>
+      </div>
+      <div class="callout note"><span class="em">📅</span><div><b>教師應用：</b>把大考趨勢分析當作「調整學期教學進度與模擬命題」的重要參考——依趨勢優化教學與評量設計，強化核心素養導向教學，提升學生學習成效。</div></div>
+    </div>
+
+    <!-- 4.3 NotebookLM -->
+    <div class="section" id="s-notebooklm">
+      <div class="sec-title"><span class="bar"></span>NotebookLM：建立班級專屬解題 Bot</div>
+      <p class="sec-lead">把段考試卷、模擬考題、大考詳解 PDF 匯入 NotebookLM，打造一個「只依上傳內容回答、不會胡言亂語」的專屬解題助教。</p>
+      <div class="grid g3">
+        <div class="card tl"><div class="ic">📁</div><h4>匯入班級資料</h4><p>段考試卷、模擬考題、大考詳解、補充講義等 PDF。</p></div>
+        <div class="card tl"><div class="ic">🎯</div><h4>來源定向</h4><p>解答只依上傳的考卷內容，避免 AI 胡言亂語，並標註出處頁碼、可靠引用。</p></div>
+        <div class="card tl"><div class="ic">💬</div><h4>互動問答</h4><p>學生可隨時提問，AI 解題助教提供即時互動式詳解。</p></div>
+      </div>
+      <div class="callout tip"><span class="em">🎧</span><div><b>加值功能：</b>NotebookLM 可自動生成「音訊簡報（Podcast）」，把生硬的試題解析轉為生動音頻，讓學生通勤、零碎時間也能用聽的複習。</div></div>
+    </div>
+
+    <!-- 4.4 客製化Bot -->
+    <div class="section" id="s-bot">
+      <div class="sec-title"><span class="bar"></span>客製化 Bot：GPTs 專案與 Gemini Gem 設定</div>
+      <p class="sec-lead">把常用的出題規則、語氣與教材上傳，設定成專屬助理，一鍵呼叫。這就是把前面所有提示詞「固化」成工具。</p>
+      <div class="grid g2">
+        <div class="card">
+          <h4>🟢 ChatGPT GPTs 專案設定</h4>
+          <p style="font-size:16.5px">上傳教師專屬題庫與講義，定義出題規則與語氣。</p>
+          <div class="prompt" style="margin:10px 0 0;font-size:15px"><span class="lbl">System Prompts</span>
+你是一位資深命題專家，熟悉 108 課綱素養導向評量。
+・請依指定主題、難度、題型與比例出題
+・題目須符合大考命題規格，並提供詳解與評分規準
+・語氣專業、精確、條理清晰</div>
+        </div>
+        <div class="card">
+          <h4>🔵 Gemini Gem 設定</h4>
+          <p style="font-size:16.5px">設定命題顧問角色，與 Google 雲端硬碟同步知識來源。</p>
+          <div class="prompt" style="margin:10px 0 0;font-size:15px"><span class="lbl">System Prompts</span>
+Gem 名稱：命題顧問小幫手
+・依 108 課綱素養導向與大考中心命題規格命題
+・題材需優先關聯課綱、跨領域應用與高層次思考
+・提供詳細評分規準，並給予改進建議</div>
+        </div>
+      </div>
+      <div class="grid g4" style="margin-top:16px">
+        <div class="card tl"><h4 style="font-size:17px">整合知識庫</h4><p>整合個人教材與題庫，形成專屬知識庫。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">鎖定規格與語氣</h4><p>命題規格與語氣一致且專業。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">工作自動化</h4><p>重複性工作自動化，節省備課時間。</p></div>
+        <div class="card tl"><h4 style="font-size:17px">回歸引導</h4><p>教師專注於引導探究與師生互動。</p></div>
+      </div>
+    </div>
+
+    <!-- 4.5 AI代理人 -->
+    <div class="section" id="s-agent">
+      <div class="sec-title"><span class="bar"></span>AI 代理人：一鍵生成完整試卷與解答</div>
+      <p class="sec-lead">最高階的自動化。教師下達單一指令，AI 代理人負責完成「規劃 → 出題 → 排版 → 輸出」全流程，最終一鍵輸出「學生版試卷 PDF」與「教師版詳解 Docx」。</p>
+      <div class="flow">
+        <div class="step"><div class="n">1</div><h5>教師下達指令</h5><p>設定年級／科目／單元、題型與難易度、配分與題數、特殊需求。</p></div>
+        <div class="step"><div class="n">2</div><h5>AI 規劃與出題</h5><p>制定命題計畫、整合命題工具、呼叫外部知識庫挑選題目、生成素養導向題目。</p></div>
+        <div class="step"><div class="n">3</div><h5>自動排版與配分</h5><p>自動分類選擇／多選／閱讀題組，依題型配置分數與題號，檢查格式一致性。</p></div>
+        <div class="step"><div class="n">4</div><h5>一鍵輸出成果</h5><p>輸出學生版試卷 PDF ＋ 教師版詳解 Docx，含答案、解析與評分建議，可直接列印。</p></div>
+      </div>
+      <div class="callout tip"><span class="em">🤖</span><div>AI 代理人自動完成全流程，讓教師專注於教學與引導探究！代理人可整合 MCP 命題工具，呼叫外部知識庫進行題目挑選，並自動處理選擇題、多選題、閱讀題組的配分與排版。</div></div>
+    </div>
+
+    <!-- 4.6 自動化成果 -->
+    <div class="section" id="s-output">
+      <div class="sec-title"><span class="bar"></span>自動化成果示例：光合作用與呼吸作用考卷</div>
+      <p class="sec-lead">由 AI 代理人一鍵產出的完整試卷，結構完整、難度分布合理，排版完全符合大考中心試卷格式，並附帶精準評分規準。</p>
+      <div class="grid g3">
+        <div class="card"><div class="ic">📋</div><h4>結構完整</h4><p>單選 20 題、多選 15 題、閱讀測驗 3 題、非選擇題，總分 100 分，作答 50 分鐘。</p></div>
+        <div class="card"><div class="ic">🎚️</div><h4>難度合理</h4><p>兼顧知識理解、情境應用與高階思考，全面評量學生素養。</p></div>
+        <div class="card"><div class="ic">📐</div><h4>格式對齊</h4><p>版面、字級、題幹、配分皆符合大考中心規範，並附詳盡 Rubrics 支援智慧批改。</p></div>
+      </div>
+      <div class="prompt"><span class="lbl">AI Agent 提示詞 · Script</span>
+<span class="c"># 角色設定</span>
+你是一位專職的生物科命題專家，請依據以下參數產生試卷。
+<span class="c"># 試卷參數</span>
+subject: 生物
+unit: 光合作用與呼吸作用
+grade: 高中二年級
+types:
+  - 單選題：20 題（每題 2 分）
+  - 多選題：15 題（每題 3 分，錯一個扣 1 分）
+  - 閱讀測驗：3 題
+  - 非選擇題：2 大題
+format: 大考中心試卷格式
+include_rubrics: <span class="k">true</span>
+<span class="c"># 輸出</span>　產生試卷（PDF／Word）＋ 附詳解與 Rubrics（供教師參考）。</div>
+      <div class="callout note"><span class="em">🧾</span><div><b>教師版加值：</b>輸出附「評分規準（Rubrics）節錄」，逐題列出評分向度、滿分與評分說明。Rubrics 可供教師評分與參照自訂，亦可交給 AI 進行智慧批改，形成「出題 → 批改」的閉環。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSING ================= -->
+  <section class="part" id="closing">
+    <div class="part-head">
+      <div class="part-num">★</div>
+      <div class="t">
+        <div class="ey">Synthesis</div>
+        <h2>AI 與教師的協同進化</h2>
+        <p>善用 AI 的力量，成就更有溫度的教育。工具越強，越要想清楚「什麼交給 AI、什麼留給教師」。</p>
+      </div>
+    </div>
+    <div class="part-divider"></div>
+
+    <div class="section">
+      <div class="ba">
+        <div class="box before" style="background:#eef3fb;border-color:#d3e0f2">
+          <span class="lbl" style="background:#c9d8ef;color:#28456f">🤖 AI 助教（Doc Work）</span>
+          <p style="font-size:17px;margin:0">處理重複、繁重、結構化的庶務：出題排版、初步改卷、產出詳解、數據分析。這些是 AI 的強項。</p>
+        </div>
+        <div class="arrow">＋</div>
+        <div class="box after">
+          <span class="lbl">❤️ 教師（Human Care）</span>
+          <p style="font-size:17px;margin:0">引導探究、個別輔導、情感連結、教學創新與引導。這些是 AI 無法取代的「教師的靈魂價值」。</p>
+        </div>
+      </div>
+      <div class="grid g4" style="margin-top:18px">
+        <div class="card"><div class="ic">📋</div><h4 style="font-size:17px">AI 助教定位</h4><p>承接重複、結構化的庶務工作。</p></div>
+        <div class="card"><div class="ic">💗</div><h4 style="font-size:17px">教師靈魂價值</h4><p>引導探究、個別輔導、情感連結。</p></div>
+        <div class="card"><div class="ic">⏳</div><h4 style="font-size:17px">AI 賦能教學</h4><p>讓教師有更多時間回歸課堂與陪伴。</p></div>
+        <div class="card"><div class="ic">🌿</div><h4 style="font-size:17px">寧靜革命</h4><p>用科技縮短文書工作，用愛心帶領學生成長。</p></div>
+      </div>
+      <div class="pull" style="margin-top:22px">AI 是最強大的智慧助教，釋放教師的時間，專注於引導探究與師生互動。</div>
+    </div>
+
+    <!-- 落地行動 -->
+    <div class="section" id="action">
+      <div class="sec-title"><span class="bar"></span>你的 AI 落地行動方案：從明天開始</div>
+      <p class="sec-lead">小步開始，持續精進，讓 AI 成為你最強大的智慧助教。以下是一條可以立刻執行的四階段路徑。</p>
+      <div class="ladder">
+        <div class="rung"><div class="lv"><b>W1</b>第一週</div><div><h5>嘗試</h5><p>試用 Kahoot!／Quizizz AI 進行課堂快速複習與小考出題，先建立「與 AI 對話」的手感。</p></div></div>
+        <div class="rung"><div class="lv"><b>M1</b>第一月</div><div><h5>建置</h5><p>設定一個專屬 Gemini Gem 或 GPTs 出改題 Bot，把常用提示詞固化成工具，優化工作流。</p></div></div>
+        <div class="rung"><div class="lv"><b>學期</b>深耕</div><div><h5>深耕</h5><p>用 NotebookLM 把段考考卷與詳解，打造成班級專屬的解題 AI 助教。</p></div></div>
+        <div class="rung"><div class="lv"><b>社群</b>共學</div><div><h5>教師專業社群</h5><p>成立 AI 命題社群（PLC），共享提示詞與題目資源，讓好經驗規模化。</p></div></div>
+      </div>
+      <div class="callout tip"><span class="em">🚀</span><div><b>一句話心法：</b>不必追求一次到位。先讓 AI 幫你省下第一個小時，再把那個小時投資到「更難被取代的教學設計與師生互動」上——這就是這場「教學評量寧靜革命」的起點。</div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="max-width:420px">
+      <h4>AI 助教時代的教學評量革命</h4>
+      <p>出題 · 改題 · 解題的智慧工作流</p>
+      <p style="margin-top:10px">主辦單位：LM 工作室 ＆ 臺北市立麗山高中　林獻升老師</p>
+      <p>期待與各位老師共同開啟 AI 助教評量的新紀元。</p>
+    </div>
+    <div>
+      <h4 style="font-size:18px">快速跳轉</h4>
+      <div class="toc-mini">
+        <a href="#part1">學理基礎</a><a href="#part2">AI 出題</a><a href="#part3">AI 改題</a>
+        <a href="#part4">AI 解題</a><a href="#action">落地行動</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<a href="#" class="anchor-top" id="toTop" aria-label="回到頂端">↑</a>
+
+<script>
+// progress bar + back-to-top
+var pb=document.getElementById('progress'),tt=document.getElementById('toTop');
+function onScroll(){
+  var h=document.documentElement,b=document.body;
+  var st=h.scrollTop||b.scrollTop, sh=(h.scrollHeight||b.scrollHeight)-h.clientHeight;
+  pb.style.width=(sh>0?(st/sh*100):0)+'%';
+  if(st>500){tt.classList.add('show')}else{tt.classList.remove('show')}
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+// close mobile menu on link click
+document.querySelectorAll('#nav a').forEach(function(a){
+  a.addEventListener('click',function(){document.getElementById('nav').classList.remove('open')});
+});
+</script>
+</body>
+</html>
