@@ -5,251 +5,479 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI輔助教學_實驗探究</title>
 <style>
-  :root{
-    --bg:#f4f5f7; --panel:#ffffff; --text:#1c2330; --sub:#5a6373;
-    --accent:#2f6fed; --accent-soft:#e7f0ff; --border:#e1e4ea;
-    --shadow:0 6px 24px rgba(20,30,50,.10);
-    --imgbg:#eceef2;
-  }
-  body.dark{
-    --bg:#0e1116; --panel:#161a22; --text:#eef1f6; --sub:#a8b0be;
-    --accent:#5b9bff; --accent-soft:#1c2740; --border:#2a3140;
-    --shadow:0 6px 28px rgba(0,0,0,.55);
-    --imgbg:#000000;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html,body{height:100%;}
-  body{
-    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
-    background:var(--bg); color:var(--text);
-    display:flex; flex-direction:column; min-height:100vh;
-    transition:background .3s,color .3s;
-  }
-  /* ---------- Header ---------- */
-  header{
-    background:var(--panel); border-bottom:1px solid var(--border);
-    padding:14px 26px; display:flex; align-items:center; gap:18px;
-    flex-wrap:wrap; box-shadow:var(--shadow); z-index:5;
-  }
-  .title-block h1{font-size:1.5rem; letter-spacing:.5px;}
-  .title-block .author{font-size:.9rem; color:var(--sub); margin-top:2px;}
-  .controls{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
-  button.ctrl, .seconds-box{
-    background:var(--accent-soft); color:var(--accent);
-    border:1px solid var(--border); border-radius:10px;
-    padding:9px 14px; font-size:.95rem; cursor:pointer;
-    display:inline-flex; align-items:center; gap:7px; font-weight:600;
-    transition:all .2s; white-space:nowrap;
-  }
-  button.ctrl:hover{background:var(--accent); color:#fff;}
-  .seconds-box{cursor:default;}
-  .seconds-box input{
-    width:54px; text-align:center; border:none; border-radius:6px;
-    padding:4px; font-size:.95rem; font-weight:700;
-    background:var(--panel); color:var(--text);
-  }
-  /* ---------- Main split ---------- */
-  main{flex:1; display:flex; gap:0; min-height:0;}
-  .left{
-    flex:2; background:var(--imgbg); display:flex; align-items:center;
-    justify-content:center; padding:24px; min-width:0; position:relative;
-    transition:background .3s;
-  }
-  .left img{max-width:100%; max-height:100%; object-fit:contain;
-    border-radius:8px; box-shadow:var(--shadow);}
-  .right{
-    flex:1; background:var(--panel); border-left:1px solid var(--border);
-    padding:30px 32px; overflow-y:auto; display:flex; flex-direction:column;
-    transition:background .3s;
-  }
-  .slide-tag{
-    color:var(--accent); font-weight:700; font-size:1rem; letter-spacing:1px;
-    margin-bottom:14px; display:flex; align-items:center; gap:10px;
-  }
-  .slide-tag .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);}
-  .speech{font-size:1.32rem; line-height:2.15; letter-spacing:.3px;
-    text-align:justify; color:var(--text);}
-  /* ---------- Footer nav ---------- */
-  footer{
-    background:var(--panel); border-top:1px solid var(--border);
-    padding:12px 26px; display:flex; align-items:center; gap:16px;
-    box-shadow:0 -4px 18px rgba(20,30,50,.06); z-index:5;
-  }
-  .nav-btn{
-    background:var(--accent-soft); color:var(--accent); border:1px solid var(--border);
-    border-radius:50%; width:46px; height:46px; font-size:1.3rem; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; transition:all .2s;
-  }
-  .nav-btn:hover{background:var(--accent); color:#fff;}
-  .nav-btn:disabled{opacity:.35; cursor:not-allowed;}
-  .progress-wrap{flex:1; display:flex; flex-direction:column; gap:6px;}
-  .counter{font-size:.9rem; color:var(--sub); font-weight:600;}
-  .slider{
-    -webkit-appearance:none; appearance:none; width:100%; height:8px;
-    border-radius:5px; background:var(--border); outline:none; cursor:pointer;
-  }
-  .slider::-webkit-slider-thumb{
-    -webkit-appearance:none; appearance:none; width:20px; height:20px;
-    border-radius:50%; background:var(--accent); border:3px solid var(--panel);
-    box-shadow:0 1px 5px rgba(0,0,0,.35); cursor:pointer; transition:transform .15s;
-  }
-  .slider::-webkit-slider-thumb:hover{transform:scale(1.2);}
-  .slider::-moz-range-thumb{
-    width:20px; height:20px; border-radius:50%; background:var(--accent);
-    border:3px solid var(--panel); box-shadow:0 1px 5px rgba(0,0,0,.35); cursor:pointer;
-  }
-  /* ---------- Fullscreen player ---------- */
-  #player{
-    position:fixed; inset:0; background:#000; display:none;
-    align-items:center; justify-content:center; z-index:50;
-  }
-  #player.active{display:flex;}
-  #player img{max-width:100vw; max-height:100vh; object-fit:contain;}
-  .player-bar{
-    position:fixed; bottom:0; left:0; right:0;
-    display:flex; align-items:center; gap:16px; padding:12px 22px;
-    background:linear-gradient(transparent,rgba(0,0,0,.7)); color:#fff;
-    opacity:0; transition:opacity .3s;
-  }
-  #player:hover .player-bar{opacity:1;}
-  .player-bar button{
-    background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3);
-    border-radius:8px; padding:8px 14px; cursor:pointer; font-size:.95rem; font-weight:600;
-  }
-  .player-bar button:hover{background:rgba(255,255,255,.32);}
-  .player-bar .pcount{margin-left:auto; font-size:.95rem;}
-  @media (max-width:820px){
-    main{flex-direction:column;}
-    .left,.right{flex:none;}
-    .left{height:46vh;} .speech{font-size:1.12rem; line-height:1.95;}
-  }
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --text:#1a1a1a; --sub:#4a4a4a;
+  --accent:#2563eb; --accent2:#1d4ed8; --border:#e2e5ea; --shadow:rgba(0,0,0,.10);
+  --barbg:#ffffff; --thumbbg:#eceef2; --thumbactive:#2563eb;
+}
+html[data-theme="dark"]{
+  --bg:#0d0f14; --panel:#161a22; --text:#f3f4f6; --sub:#c2c7d0;
+  --accent:#60a5fa; --accent2:#3b82f6; --border:#2a2f3a; --shadow:rgba(0,0,0,.5);
+  --barbg:#12151c; --thumbbg:#1f2430; --thumbactive:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  background:var(--bg); color:var(--text);
+  height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  transition:background .3s,color .3s;
+}
+/* ---- Top bar ---- */
+header{
+  display:flex; align-items:center; gap:14px; padding:12px 20px;
+  background:var(--barbg); border-bottom:1px solid var(--border);
+  box-shadow:0 2px 10px var(--shadow); z-index:20; flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{
+  width:40px;height:40px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+h1{font-size:22px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+.subttl{font-size:12px;color:var(--sub);font-weight:500}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--border); background:var(--panel); color:var(--text);
+  padding:9px 15px; border-radius:10px; font-size:14px; font-weight:600;
+  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  transition:transform .12s,background .2s,border-color .2s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec-input{
+  display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:6px 11px;
+}
+.sec-input input{
+  width:52px;border:none;background:transparent;color:var(--text);
+  font-size:15px;font-weight:700;text-align:center;outline:none;
+}
+.chk{
+  display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--sub);
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:7px 12px;cursor:pointer;user-select:none;
+}
+.chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.sec-input select{
+  border:none;background:transparent;color:var(--text);
+  font-size:13px;font-weight:700;outline:none;cursor:pointer;max-width:170px;
+}
+.sec-input select option{color:#111}
+/* ---- Main split ---- */
+main{flex:1;display:flex;min-height:0;position:relative}
+.slide-pane{
+  flex:0 0 66%; max-width:66%; background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:26px; position:relative; overflow:hidden;
+}
+.slide-pane img{
+  max-width:100%;max-height:100%;object-fit:contain;
+  border-radius:12px; box-shadow:0 10px 34px var(--shadow);
+  background:#fff;
+}
+.text-pane{
+  flex:1; min-width:0; background:var(--panel); border-left:1px solid var(--border);
+  padding:24px 26px; overflow-y:auto; display:flex;flex-direction:column;
+}
+.pagechip{
+  align-self:flex-start; font-size:12px; font-weight:700; color:#fff;
+  background:var(--accent); padding:3px 12px; border-radius:20px; margin-bottom:12px;
+}
+.text-pane h2{
+  font-size:22px; font-weight:800; line-height:1.3; margin-bottom:14px;
+  color:var(--text); border-bottom:3px solid var(--accent); padding-bottom:11px;
+}
+.text-pane p{
+  font-size:16px; line-height:1.7; color:var(--sub); margin-bottom:13px;
+  letter-spacing:.2px;
+}
+.text-pane p:last-child{margin-bottom:0}
+/* Nav arrows over slide */
+.nav-arrow{
+  position:absolute; top:50%; transform:translateY(-50%);
+  width:48px;height:48px;border-radius:50%;border:none; cursor:pointer;
+  background:rgba(37,99,235,.85); color:#fff; font-size:24px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.3); transition:background .2s,transform .12s; z-index:6;
+}
+.nav-arrow:hover{background:var(--accent2);transform:translateY(-50%) scale(1.08)}
+.nav-arrow.prev{left:16px}
+.nav-arrow.next{right:16px}
+/* ---- Thumbnail strip ---- */
+.filmstrip{
+  background:var(--barbg); border-top:1px solid var(--border);
+  padding:9px 12px; display:flex; align-items:center; gap:10px; z-index:15;
+}
+.strip-scroll{
+  display:flex; gap:8px; overflow-x:auto; overflow-y:hidden; padding:3px 2px 7px;
+  scroll-behavior:smooth; flex:1;
+}
+.strip-scroll::-webkit-scrollbar{height:8px}
+.strip-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.thumb{
+  flex:none; width:118px; height:67px; border-radius:7px; cursor:pointer;
+  border:3px solid transparent; background:var(--thumbbg); position:relative;
+  overflow:hidden; transition:border-color .15s,transform .12s;
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb:hover{transform:translateY(-2px)}
+.thumb.active{border-color:var(--thumbactive)}
+.thumb .tn{
+  position:absolute;left:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;
+  font-size:11px;font-weight:700;padding:1px 6px;border-top-right-radius:6px;
+}
+.jump{
+  display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);flex:none;
+}
+.jump input{
+  width:56px;padding:6px;border-radius:8px;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);text-align:center;font-size:14px;font-weight:700;
+}
+/* ---- Fullscreen presentation ---- */
+#fs{
+  position:fixed;inset:0;background:#000;z-index:100;display:none;
+  align-items:center;justify-content:center;
+}
+#fs.show{display:flex}
+#fs img{max-width:100%;max-height:100%;object-fit:contain}
+.fs-ui{
+  position:fixed;top:18px;right:18px;display:flex;gap:10px;align-items:center;
+  z-index:110; opacity:.25; transition:opacity .25s;
+}
+#fs:hover .fs-ui{opacity:1}
+.fs-btn{
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
+  padding:9px 14px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;
+  backdrop-filter:blur(6px);
+}
+.fs-btn:hover{background:rgba(255,255,255,.28)}
+.fs-count{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  color:#fff;background:rgba(0,0,0,.5);padding:6px 18px;border-radius:20px;
+  font-size:15px;font-weight:700;z-index:110;opacity:.3;transition:opacity .25s;
+}
+#fs:hover .fs-count{opacity:1}
+.fs-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);color:#fff;
+  font-size:28px;cursor:pointer;z-index:110;opacity:.2;transition:opacity .25s;
+  display:flex;align-items:center;justify-content:center;
+}
+#fs:hover .fs-arrow{opacity:.85}
+.fs-arrow.p{left:22px}.fs-arrow.n{right:22px}
+/* ---- Footer ---- */
+footer{
+  background:var(--barbg);border-top:1px solid var(--border);
+  text-align:center;padding:8px;font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.5px;
+}
+footer b{color:var(--accent);font-weight:800}
+/* ---- Responsive ---- */
+@media(max-width:860px){
+  main{flex-direction:column}
+  .slide-pane{flex:0 0 52%;max-width:100%;padding:14px}
+  .text-pane{border-left:none;border-top:1px solid var(--border);padding:16px}
+  .text-pane h2{font-size:19px}
+  .text-pane p{font-size:15px;line-height:1.65}
+  h1{font-size:18px}
+  .thumb{width:92px;height:52px}
+}
+.playing-badge{
+  position:absolute;top:16px;left:16px;background:rgba(37,99,235,.9);color:#fff;
+  padding:5px 13px;border-radius:20px;font-size:13px;font-weight:700;z-index:6;display:none;
+}
+.playing-badge.show{display:block}
 </style>
 </head>
-<body>
+<body data-theme="light">
 <header>
-  <div class="title-block">
-    <h1>AI輔助教學_實驗探究</h1>
-    <div class="author">臺北市立麗山高中　林獻升老師</div>
+  <div class="brand">
+    <div class="logo">✈️</div>
+    <div>
+      <h1>AI輔助教學_實驗探究</h1>
+      <div class="subttl">AI 輔助高中自然科學探究與實作 · 研習教學簡報</div>
+    </div>
   </div>
   <div class="controls">
-    <button class="ctrl" id="homeBtn">⌂ 回到首頁</button>
-    <div class="seconds-box" title="自動播放每頁秒數">
-      ⏱ 每頁
-      <input id="seconds" type="number" min="1" max="120" value="6"> 秒
+    <div class="sec-input" title="設定自動播放秒數">
+      <span>秒數</span><input id="secIn" type="number" min="1" max="120" value="8"><span>秒</span>
     </div>
-    <button class="ctrl" id="autoBtn">▶ 自動播放</button>
-    <button class="ctrl" id="playBtn">⛶ 全螢幕播放</button>
-    <button class="ctrl" id="themeBtn">🌓 切換背景</button>
+    <button class="btn" id="autoBtn">▶ 自動播放</button>
+    <label class="chk" title="開啟後，自動播放會唸完整頁旁白才換頁；關閉則依上方秒數換頁">
+      <input type="checkbox" id="waitSpeak" checked> 朗讀完才換頁
+    </label>
+    <div class="sec-input" title="選擇朗讀語音（清單依你電腦已安裝的語音而定，建議挑「Google」或加強版語音最自然）">
+      <span>語音</span><select id="voiceSel"></select>
+    </div>
+    <div class="sec-input" title="設定朗讀語速">
+      <span>語速</span><input id="rateIn" type="number" min="0.5" max="2" step="0.05" value="0.95"><span>×</span>
+    </div>
+    <div class="sec-input" title="設定音調高低（1 為原音，低一點較沉穩、高一點較活潑）">
+      <span>音調</span><input id="pitchIn" type="number" min="0.5" max="1.5" step="0.05" value="1.0"><span>♪</span>
+    </div>
+    <button class="btn" id="speakBtn">🔊 朗讀旁白</button>
+    <button class="btn primary" id="fsBtn">⛶ 全螢幕播放</button>
+    <button class="btn" id="themeBtn">🌙 深色</button>
   </div>
 </header>
 
 <main>
-  <div class="left"><img id="slideImg" src="" alt="簡報畫面"></div>
-  <div class="right">
-    <div class="slide-tag"><span class="dot"></span><span id="slideTag">第 1 頁</span></div>
-    <div class="speech" id="speech"></div>
-  </div>
+  <section class="slide-pane">
+    <div class="playing-badge" id="badge">自動播放中…</div>
+    <button class="nav-arrow prev" id="prev">‹</button>
+    <img id="mainImg" src="" alt="投影片">
+    <button class="nav-arrow next" id="next">›</button>
+  </section>
+  <section class="text-pane" id="textPane">
+    <span class="pagechip" id="chip">第 1 / 70 頁</span>
+    <h2 id="title"></h2>
+    <div id="body"></div>
+  </section>
 </main>
 
-<footer>
-  <button class="nav-btn" id="prevBtn">‹</button>
-  <div class="progress-wrap">
-    <div class="counter">快速跳頁　<span id="counter">1 / 34</span></div>
-    <input type="range" id="slider" class="slider" min="1" max="34" value="1" step="1">
+<div class="filmstrip">
+  <div class="jump">
+    <span>跳頁</span>
+    <input id="jumpIn" type="number" min="1" max="70" value="1" id="jumpIn">
+    <span id="jumpTotal">/ 70</span>
   </div>
-  <button class="nav-btn" id="nextBtn">›</button>
-</footer>
-
-<!-- Fullscreen player -->
-<div id="player">
-  <img id="playerImg" src="" alt="">
-  <div class="player-bar">
-    <button id="pPrev">‹ 上一頁</button>
-    <button id="pToggle">⏸ 暫停</button>
-    <button id="pNext">下一頁 ›</button>
-    <span class="pcount" id="pCount">1 / 34</span>
-    <button id="pExit">✕ 結束播放</button>
-  </div>
+  <div class="strip-scroll" id="strip"></div>
 </div>
 
-<script src="AI輔助教學_實驗探究.data.js"></script>
+<footer>臺北市立麗山高中 · <b>林獻升老師</b></footer>
+
+<!-- Fullscreen -->
+<div id="fs">
+  <button class="fs-arrow p" id="fsPrev">‹</button>
+  <img id="fsImg" src="" alt="">
+  <button class="fs-arrow n" id="fsNext">›</button>
+  <div class="fs-ui">
+    <button class="fs-btn" id="fsSpeak">🔊 朗讀旁白</button>
+    <button class="fs-btn" id="fsAuto">▶ 自動播放</button>
+    <button class="fs-btn" id="fsExit">✕ 離開全螢幕</button>
+  </div>
+  <div class="fs-count" id="fsCount"></div>
+</div>
+
 <script>
-  let idx = 0, autoTimer = null, autoOn = false, playerOn = false, playerPaused = false;
-  const $ = id => document.getElementById(id);
+const SLIDES = [{"n": 1, "title": "封面", "paras": ["這套「實驗報告評閱與學習評量」的系統，不是一夕之間想出來的，而是我們在批改現場一份一份報告、一次一次卡關之後，慢慢長出來的東西。", "接下來的時間，我想跟大家分享，現代的 AI 工具到底能不能幫老師把形成性評量做得更準、更有教育意味，也更貼近素養導向真正想要的那個目標。"]}, {"n": 2, "title": "簡報目錄與學習地圖", "paras": ["今天的內容，我把它分成七個段落來談。我們會從 108 課綱底下科學評量的轉型講起，再進到主流 AI 模型彼此之間的效能差異；接著談評量規準怎麼數位化、AI Agent 在現場要怎麼搭起來，還有系統提示詞的工程跟它背後的推理邏輯。", "走到後段，我特別想花一點時間，跟大家談談 AI 幻覺這件事要怎麼管，以及最重要的——怎麼把老師重新放回整個流程的核心，也就是我們說的人類參與迴圈（HITL）。"]}, {"n": 3, "title": "108 課綱的科學教育革命", "paras": ["108 課綱對台灣的科學教育來說，是一次相當大的翻轉。過去我們習慣的，是把知識一筆一筆灌給學生；現在課綱要我們轉個方向，去陪著學生走一段「素養導向的實踐歷程」。", "換句話說，重點不再是學生能不能背出公式、能不能寫出標準答案，而是他有沒有辦法自己思考、願不願意去探究，甚至將來能不能用科學的眼光，理性地參與社會上那些跟我們生活息息相關的公共討論。"]}, {"n": 4, "title": "探究與實作的核心學習重點", "paras": ["在探究與實作這門課裡，教育部其實給了我們一個「雙維度」的骨架。一邊是探究的學習內容跟認知歷程，從發現問題、規劃研究，一路到論證建模、表達分享；另一邊則落在實作的層面，強調的是觀察、測量、蒐集與分析資料，再到歸納、解釋、做出結論。", "這兩條線不是各走各的，而是緊緊扣在一起，構成一條相當完整的科學探究路徑。"]}, {"n": 5, "title": "評量轉型的巨大挑戰", "paras": ["面對這樣的轉型，最先感受到壓力的，其實是評量這一關。老實說，過去那種標準化的選擇題，已經很難照見學生開放式的思考，也看不出他探究的軌跡。", "現在真正要評的，是那些充滿手寫算式、不太規則的圖表、還有一路推論痕跡的「形成性材料」。也正因為如此，每一份學生作業長得都不一樣，異質性大幅增加，這對批改來說是一個很實際的難題。"]}, {"n": 6, "title": "教師面臨的認知壓力與痛點", "paras": ["這份難題，最後幾乎都壓在現場老師的肩上。我們得針對每一份報告，去看它的邏輯通不通、數據合不合理、誤差分析到不到位，然後還要寫出能真正引導學生修正想法的「個別化回饋」。", "一個班那麼多人，一份份看下來，時間長得驚人。坦白講，這正是形成性評量最難推、也最容易讓老師卻步的地方——不是不想做，而是做不完。"]}, {"n": 7, "title": "主流 AI 模型教育評量效能比較", "paras": ["為了找出路，我們乾脆把幾個主流的 AI 模型，放到真實的評量場景裡實際比一比。這張圖呈現的，就是 GPT-5、Claude Opus 4.7、Gemini 3.0 這幾個模型，在教育情境下各自站在什麼位置、擅長什麼。", "我想強調的是，這不是要分高下，而是希望老師們在挑工具的時候，心裡先有個底——知道哪一個模型，比較適合自己手上這份報告。"]}, {"n": 8, "title": "多模態手寫辨識技術突破", "paras": ["先談手寫辨識，也就是 OCR。這幾年通用的視覺語言模型進步得很快，快到已經把過去那些專門做歷史文本辨識的模型給超越了。從實證數據來看，手寫字元的錯誤率，GPT-5 大概落在 1.22%、Claude Opus 4.7 是 1.31%、Gemini 3.0 則是 1.44%。", "這幾個數字背後的意思是：它們都已經到了可以實際拿來用的精度，不再只是實驗室裡的東西。"]}, {"n": 9, "title": "Gemini 3.0 於手寫紀錄的湧現推理", "paras": ["在這當中，Gemini 3.0 有個特別讓人印象深刻的本事，我私下都叫它「凌亂手寫剋星」。碰到多頁混在一起的文件、潦草到不行的邊緣註記、還有歪七扭八的表格，它特別能撐得住。", "最有意思的是它那種湧現出來的推理能力——會自己看上下文的公式或數據趨勢，去回推那些模糊的字到底是什麼。就算遇到塗改得很厲害的區塊，辨識率還能維持在七成到八成四之間。"]}, {"n": 10, "title": "Claude 在長文本與學術邏輯的統治優勢", "paras": ["Claude 則是另一種長處。它在長文撰寫、複雜內容的梳理，還有學術邏輯的推敲上，可以說是相當有統治力。在那些比較高階、比較專業的學術評估裡，它展現出來的邏輯準確度落在九成一到九成五之間。", "所以如果學生交上來的是一份長篇的期末報告，裡面論證一層扣一層，要看的是結構跟推理夠不夠嚴謹，那 Claude 會是很順手的選擇。"]}, {"n": 11, "title": "ChatGPT (GPT-5) 在數理與程式碼推理的霸主地位", "paras": ["至於 GPT-5，它的看家本領在數理推理跟程式碼。它在 MATH 這個基準測試上拿到 98.2%，在 HumanEval 程式碼檢閱上也有 95.0%。", "這樣的表現，讓它特別適合去處理那種含有複雜微積分推導、統計誤差分析，或者夾帶 Python 繪圖程式碼的實驗報告。換句話說，報告裡愈是算式密集，它愈派得上用場。"]}, {"n": 12, "title": "異質性分流策略建議", "paras": ["把這些觀察整理起來，我們得到一個很實用的結論，姑且叫它「異質性分流」。意思是：不要指望一個模型打天下。報告如果牽涉到大量計算跟微積分，就交給 GPT-5 當推理引擎；如果是長篇論證、需要嚴謹看結構的，就讓 Claude 來評；而碰到手寫拍照、多頁表格要辨識的，乾脆直接用 Gemini 3.0。", "各取所長，評閱的效果自然就出來了。"]}, {"n": 13, "title": "評量規準的數位化與鷹架建置", "paras": ["接下來進到第三個單元，我想談評量規準的建置。當我們把規準數位化，就能借 AI 的力量，去搭出一張緊扣 108 課綱學習指標的評分矩陣。", "有趣的是，這會慢慢形成一個良性循環：規準設計得好，AI 給的回饋就具體；回饋具體，學生就知道怎麼改；學生改得動，老師的批改負擔自然也跟著輕下來。", "一環扣一環。"]}, {"n": 14, "title": "利用 XML 結構建構客製化規準", "paras": ["為了讓評分前後一致，也讓 AI 讀得懂，我們建議用 XML 的結構去框住它的評分行為，比方說 `<rubric_template>`、`<criteria>`、`<performance_levels>` 這些標籤。", "這樣做的好處是，規準會牢牢咬住學習目標，不會評到一半就飄掉；同時老師也保有彈性，可以依著自己這門課的目標，去微調裡頭的細節。"]}, {"n": 15, "title": "四大表現層級行為描述語設計", "paras": ["在寫行為描述語的時候，我們把學生的表現分成四級：精熟是 90 到 100 分、發展中 75 到 89、起始 60 到 74，未達標則是 0 到 59。", "這裡有一個關鍵——描述語一定要寫成機器讀得懂的「具體行為」，而不是「好、差、適當」這類含糊的字眼。因為只要留下模糊的空間，AI 的評分尺度就會開始晃，客觀性也就跟著守不住了。"]}, {"n": 16, "title": "將規準「參數化」嵌入批閱提示詞", "paras": ["我必須坦白說，如果只是丟一句「幫我批改」給 AI，那其實是玩具等級的用法，評分標準會隨機飄移得很厲害。真正要做的，是把規準「參數化」——把每個指標該給幾分，像研究假設 4 分、數據論證 12 分，直接寫進指令裡。", "而且還要逼著 AI 在打分數的時候，必須「原話引用」學生報告裡的句子當佐證。唯有這樣，才能堵住它憑空給分的破口。"]}, {"n": 17, "title": "教師試批流程與基準印象 (Baseline Impression)", "paras": ["在正式開批整班之前，我會建議老師先挑個 3 到 5 份、剛好落在不同程度的報告，拿來「試批」一輪。這個動作，其實就跟我們資深老師閱卷前，會先翻幾份卷子抓一下水準是一樣的道理。", "讓 AI 先對這次作業建立一個基準印象，老師也能趁這個時候，把提示詞裡那些講得還不夠清楚的地方，順手調一調。"]}, {"n": 18, "title": "單次對話的侷限與 AI Agent 架構", "paras": ["進到第四單元。我們在實作中發現，單純一來一回的對話其實撐不起複雜的多步推理，它也沒有背景記憶，講過的很快就忘了。要解決這個問題，就得往上搭一層 AI Agent，也就是智能代理——讓它有自己的專屬知識庫、能記得住長期的脈絡，必要時還能去呼叫外部工具，自己做一些調整跟反思。"]}, {"n": 19, "title": "Claude Projects 專屬工作區建置", "paras": ["以 Claude Projects 來說，我們可以替它開一個專屬的工作區。它有將近二十萬代幣的上下文視窗，等於可以一口氣把整門課的背景文件、規準、優秀範例，甚至常見的迷思概念清單，全部打包丟進去，冷啟動的問題一下就化解了。", "更方便的是，它還能透過 Artifacts，直接把分析圖表或一份排版好的 Word 報告呈現出來。"]}, {"n": 20, "title": "OpenAI Custom GPTs 限制與最佳實踐", "paras": ["換到 OpenAI 的 Custom GPTs，就得留意它有幾條比較硬的限制：每個 GPT 最多上傳 20 個檔案、總容量到 512MB、Instructions 也只能寫到 8000 字元。", "我們摸出來的作法是，規準盡量用 Markdown 上傳、不要用 PDF，這樣它讀得比較順；同時要在指令裡把話講死——AI 只能依著知識庫裡的標準給分，不准自己另闢蹊徑。"]}, {"n": 21, "title": "知識庫圖片盲區與 Gemini Gems 整合", "paras": ["這裡有個地方要特別提醒：知識庫裡的圖片，常常會被系統悄悄略過，這是一塊很容易踩到的「圖片盲區」。相對地，Google 的 Gemini Gems 就展現出另一種優勢——它跟 Google Drive、Classroom 串得很順，摩擦很小。", "老師只要拿手機把學生的手寫紀錄本一拍，直接上傳，就能交給 Gemini 去做多模態的辨識跟驗證，方便得不得了。"]}, {"n": 22, "title": "四階段系統提示詞架構 (RTCO)", "paras": ["說到系統提示詞的工程，我們替它立了一套蠻嚴謹的架構，叫做 RTCO。簡單講，就是把 AI 該怎麼行動的政策，當成一份工程規範來寫，而不是隨口交代幾句玩具級的指示。", "再搭配一條五步驟的思考鏈走下來，AI 在解題跟評閱時的精準度，就能穩住。"]}, {"n": 23, "title": "系統提示詞工程的四階段強制性架構 (RTCO)", "paras": ["RTCO 拆開來看，是四件事：角色（Role）、任務（Task）、約束條件（Constraints）跟輸出格式（Output Format）。", "我們會給 AI 一個身分——讓它扮演一位有二十年資歷的資深老師；然後在約束條件裡，反覆、再三地提醒它一句話：「嚴禁過度推論學生沒有寫出來的意圖」。", "這句話我們講得很重，因為這正是客觀性能不能守住的關鍵。"]}, {"n": 24, "title": "後設提示詞（Meta-Prompting）五步驟自我反思", "paras": ["再上一層，是後設提示詞，也就是 Meta-Prompting。它的作用，是強迫 AI 在給分之前，先攤出一塊看得見的「思考草稿區」，照著「分析 → 策略 → 執行 → 審查 → 最終答案」一步步走，途中還要回頭核對自己有沒有違反約束。", "我們也要求它一定要輸出一個信心分數，只要低於 0.7 就自動標記起來。這麼做，等於是把 AI 那個黑盒子，硬生生撬開了一道縫。"]}, {"n": 25, "title": "代理工作流（Agent Workflow）自動化架構", "paras": ["如果想再往自動化走一步，可以用 LangChain 或 LangGraph 去搭一個多節點的工作流。我們會把它切成幾個分工明確的節點——規劃、執行、驗證。", "規劃節點先把題目跟規準讀進去，評分節點負責試算，而驗證節點則專門做邏輯的把關，必要時還會去呼叫外部工具來幫忙。"]}, {"n": 26, "title": "外部工具事實查核 (Fact-checking)", "paras": ["舉個實際會碰到的情境：當學生在報告裡引了一筆很新的數據，或是某篇外部文獻，驗證節點就會自動跳出來做事實查核。它會去呼叫搜尋工具，把那筆文獻核對一遍，確認沒問題了，才放行給分。", "這一步看起來不起眼，卻能把高風險評估時的出錯率，還有那種閉著眼睛亂給分的狀況，壓低非常多。"]}, {"n": 27, "title": "AI 幻覺在科學評量中的危機", "paras": ["接下來，我們得正面面對 AI 的幻覺問題。所謂幻覺，講白了就是 AI 一臉自信地講出一段看起來頭頭是道、實際上卻是錯的科學陳述。", "各位想想，如果學生明明推導對了物理或化學，AI 卻給了錯誤的批評，甚至自己編出一條根本不存在的科學定律或常數——那對學生信心的打擊，還有對科學認知的扭曲，都是很嚴重的。"]}, {"n": 28, "title": "檢索增強生成（RAG）的失效與偏誤", "paras": ["很多人以為，導入 RAG、也就是檢索增強生成，幻覺就解決了。但實情沒那麼樂觀。一般的檢索常常會把一堆不相干的網頁雜訊也一起拉進來，而真正的科學證據，又往往埋在方法論那些子章節的深處，不容易撈到。", "史丹佛大學的研究就點得很清楚：就算是那些號稱「無幻覺」的專業系統，幻覺率依然落在 17% 到 33% 之間。"]}, {"n": 29, "title": "抗幻覺護欄設計與參數調校", "paras": ["也因為這樣，我們替它設了幾道抗幻覺的護欄。第一道是行為邊界——只准它依著教科書的範疇跟我們指定的標準來回答。第二道是不確定性指令——明白告訴它，找不到證據的時候就老實說「資訊不足」，絕對不准用猜的。", "第三道，則是把 Temperature 調低到 0.3 至 0.5 之間，讓它的回應收斂一點、保守一點，盡量貼著事實走。"]}, {"n": 30, "title": "工業自動化陷阱與教育倫理", "paras": ["走到最後一個單元，我想講一件我很在意的事。我們一定要警覺所謂的「工業自動化陷阱」——別把人機協同當成一顆安慰劑，更不能把老師矮化成一個只會點「同意」的按鈕。", "教學判斷，是整個評量的根，不是出事時才拿出來用的備用安全閥。一旦變成機器主導、老師在後面跟著跑，那教育最核心的東西，會被一點一點地掏空。"]}, {"n": 31, "title": "教學判斷的絕對基礎性", "paras": ["說到底，老師的那份教學同理心，還有對每個學生特質的深刻理解，才是評量真正的基石。所以我們主張一種合理的分工：AI 去做那些結構化的事——套規則、比對拼寫、核對計算；而老師守住最後的教學裁決。", "特別是那些信心分數低於 0.7 的邊緣案例，一定要由老師親自複審。一句話——老師的專業，永遠排在 AI 的推論前面。"]}, {"n": 32, "title": "HITL 四階段遞迴工作流", "paras": ["這張，就是我們設計的 HITL 四階段遞迴工作流流程圖。它想做的事其實很單純：把老師的專業智慧，跟 AI Agent 的自動化能力，以人為本地接在一起，讓兩邊各司其職，長成一個健康、能一直轉下去的協同模式。"]}, {"n": 33, "title": "HITL 四階段遞迴工作流實踐", "paras": ["整個工作流，拆成四個階段。一是文件擷取，老師把照片或數位報告上傳進來；二是自動化分析，由 AI 做多模態的解析跟規準試算；三是人類介入，碰到信心偏低或是怪怪的案例，交給老師來裁決；四是回饋迴圈，把老師修正過的判斷再餵回系統，讓下一次的模型基準變得更準。", "四個階段繞成一圈，愈走愈穩。"]}, {"n": 34, "title": "典範移轉：人機協同的科學教育未來", "paras": ["走到這裡，我想做個收束。我始終覺得，這是一場評量的典範移轉。當我們願意把那些繁瑣的計算比對、格式檢查交給 AI，老師就能從沉重的負擔裡被釋放出來，把最寶貴的力氣，留給真正只有人能做的事——引導學生的高階思維、陪他們練習批判與論證、給出帶著溫度的個別化引導。", "這，才是「適性揚才」這四個字真正的分量。謝謝大家。"]}];
+const imgPath = n => `origin_image/slide_${String(n).padStart(2,'0')}.png`;
+let cur = 0;              // 0-indexed
+let autoTimer = null;     // inline autoplay
+let fsTimer = null;       // fullscreen autoplay
 
-  function getSeconds(){ let s = parseInt($('seconds').value)||6; if(s<1)s=1; return s*1000; }
+const $ = id => document.getElementById(id);
+const mainImg=$('mainImg'), titleEl=$('title'), bodyEl=$('body'),
+      chip=$('chip'), strip=$('strip'), jumpIn=$('jumpIn'),
+      fsImg=$('fsImg'), fsCount=$('fsCount'), fs=$('fs'), badge=$('badge');
 
-  function render(){
-    const s = SLIDES[idx];
-    $('slideImg').src = s.img;
-    $('speech').textContent = s.text;
-    $('slideTag').textContent = '第 ' + (idx+1) + ' 頁';
-    $('counter').textContent = (idx+1) + ' / ' + SLIDES.length;
-    $('slider').value = idx+1;
-    $('prevBtn').disabled = idx===0;
-    $('nextBtn').disabled = idx===SLIDES.length-1;
-    if(playerOn){ $('playerImg').src = s.img; $('pCount').textContent = (idx+1)+' / '+SLIDES.length; }
+// build thumbnails
+SLIDES.forEach((s,i)=>{
+  const d=document.createElement('div');
+  d.className='thumb'; d.dataset.i=i;
+  d.innerHTML=`<img loading="lazy" src="${imgPath(s.n)}"><span class="tn">${s.n}</span>`;
+  d.onclick=()=>{ go(i); };
+  strip.appendChild(d);
+});
+const thumbs=[...strip.children];
+
+function render(){
+  const s=SLIDES[cur];
+  mainImg.src=imgPath(s.n);
+  titleEl.textContent=s.title;
+  bodyEl.innerHTML=s.paras.map(p=>`<p>${p}</p>`).join('');
+  chip.textContent=`第 ${s.n} / ${SLIDES.length} 頁`;
+  jumpIn.value=s.n;
+  $('textPane').scrollTop=0;
+  thumbs.forEach((t,i)=>t.classList.toggle('active',i===cur));
+  const at=thumbs[cur];
+  if(at) at.scrollIntoView({inline:'center',block:'nearest'});
+  if(fs.classList.contains('show')){ fsImg.src=imgPath(s.n); fsCount.textContent=`${s.n} / ${SLIDES.length}`; }
+}
+function go(i){ cur=(i+SLIDES.length)%SLIDES.length; render(); if(narrating) speakCurrent(); }
+function nextS(){ go(cur+1); }
+function prevS(){ go(cur-1); }
+
+// ---- 旁白朗讀 (Web Speech API) ----
+let narrating=false, zhVoice=null, advanceTimer=null, allVoices=[];
+const synth=window.speechSynthesis;
+// 語音「自然度」評分：線上 Google、加強版、Siri、神經網路語音優先
+function voiceScore(v){
+  const n=(v.name||'')+' '+(v.voiceURI||''); let s=0;
+  if(/zh[-_]TW|zh[-_]Hant|cmn/i.test(v.lang)) s+=40;       // 繁中臺灣優先
+  else if(/^zh|zh[-_]CN|zh[-_]HK/i.test(v.lang)) s+=20;    // 其他中文次之
+  if(/google/i.test(n)) s+=30;                             // Chrome 線上 Google 語音最自然
+  if(/enhanced|premium|加強|進階|neural|natural/i.test(n)) s+=25;
+  if(/siri/i.test(n)) s+=20;
+  if(/美嘉|meijia|台湾|臺灣|taiwan/i.test(n)) s+=10;
+  return s;
+}
+function buildVoiceList(){
+  if(!synth) return;
+  allVoices=synth.getVoices();
+  // 只保留「Google 國語（臺灣）」語音
+  const gtw=allVoices.filter(v=>/google/i.test(v.name) && /zh[-_]TW|zh[-_]Hant|國語|臺灣|台灣/i.test((v.name||'')+' '+v.lang));
+  const sel=$('voiceSel');
+  sel.innerHTML='';
+  if(gtw.length){
+    gtw.forEach(v=>{
+      const o=document.createElement('option');
+      o.value=allVoices.indexOf(v);
+      o.textContent=`${v.name} (${v.lang}) ✨線上`;
+      sel.appendChild(o);
+    });
+    sel.value=allVoices.indexOf(gtw[0]); zhVoice=gtw[0];
+  }else{
+    // 找不到時給提示（多半是沒用 Chrome 或未連網），仍以系統預設繁中發音
+    const o=document.createElement('option');
+    o.value=''; o.textContent='找不到 Google 國語（臺灣）— 請用 Chrome 並連網';
+    sel.appendChild(o); zhVoice=null;
   }
-  function go(n){ idx = (n+SLIDES.length)%SLIDES.length; render(); }
-  function next(){ idx = (idx+1)%SLIDES.length; render(); }
-  function prev(){ idx = (idx-1+SLIDES.length)%SLIDES.length; render(); }
-
-  // ---- Auto play (split view) ----
-  function startAuto(){
-    autoOn = true; $('autoBtn').textContent='⏸ 停止播放';
-    clearInterval(autoTimer);
-    autoTimer = setInterval(()=>{ if(!playerOn) next(); }, getSeconds());
-  }
-  function stopAuto(){ autoOn=false; $('autoBtn').textContent='▶ 自動播放'; clearInterval(autoTimer); }
-  $('autoBtn').onclick = ()=> autoOn ? stopAuto() : startAuto();
-
-  // ---- Fullscreen player ----
-  function openPlayer(){
-    playerOn=true; playerPaused=false; $('player').classList.add('active');
-    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
-    render(); startPlayerTimer(); $('pToggle').textContent='⏸ 暫停';
-  }
-  function closePlayer(){
-    playerOn=false; $('player').classList.remove('active');
-    clearInterval(autoTimer);
-    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-    if(autoOn) startAuto();
-  }
-  function startPlayerTimer(){
-    clearInterval(autoTimer);
-    autoTimer = setInterval(()=>{ if(playerOn && !playerPaused) next(); }, getSeconds());
-  }
-  $('playBtn').onclick = openPlayer;
-  $('pExit').onclick = closePlayer;
-  $('pNext').onclick = ()=>{ next(); };
-  $('pPrev').onclick = ()=>{ prev(); };
-  $('pToggle').onclick = ()=>{
-    playerPaused = !playerPaused;
-    $('pToggle').textContent = playerPaused ? '▶ 繼續' : '⏸ 暫停';
-  };
-
-  // ---- Theme ----
-  $('themeBtn').onclick = ()=> document.body.classList.toggle('dark');
-
-  // ---- Nav ----
-  $('nextBtn').onclick = next;
-  $('prevBtn').onclick = prev;
-  $('homeBtn').onclick = ()=>{ stopAuto(); go(0); };
-  $('slider').oninput = ()=>{ go(parseInt($('slider').value)-1); };
-  $('seconds').onchange = ()=>{ if(autoOn) startAuto(); if(playerOn) startPlayerTimer(); };
-
-  document.addEventListener('keydown', e=>{
-    if(e.key==='ArrowRight') next();
-    else if(e.key==='ArrowLeft') prev();
-    else if(e.key==='Escape' && playerOn) closePlayer();
-    else if(e.key===' '){ e.preventDefault();
-      if(playerOn){ $('pToggle').click(); } else { autoOn?stopAuto():startAuto(); } }
+}
+if(synth){
+  buildVoiceList();
+  synth.onvoiceschanged=buildVoiceList;   // 語音清單常延遲載入，載好再補上
+  $('voiceSel').addEventListener('change',()=>{
+    zhVoice=allVoices[parseInt($('voiceSel').value)]||null;
+    if(narrating) speakCurrent();          // 立即試聽新語音
   });
-  document.addEventListener('fullscreenchange', ()=>{
-    if(!document.fullscreenElement && playerOn) closePlayer();
+}
+// 將整頁（標題＋各段）切成短句，標題只在最前面唸一次，
+// 短句可避開 Chrome 長語句會從頭重播的已知問題（造成標題重複）。
+function buildChunks(s){
+  const out=[];
+  [s.title, ...s.paras].forEach(t=>{
+    (t||'').split(/(?<=[。！？!?；;：])/).forEach(p=>{ p=p.trim(); if(p) out.push(p); });
   });
+  return out;
+}
+let speakGen=0;   // 世代編號，讓被取消的舊回呼失效，避免重播/重複
+function speakCurrent(){
+  if(!synth){ alert('您的瀏覽器不支援語音朗讀，請改用 Chrome 或 Edge。'); return; }
+  const gen=++speakGen;
+  synth.cancel(); clearTimeout(advanceTimer);
+  const chunks=buildChunks(SLIDES[cur]);
+  const rate=Math.min(2,Math.max(0.5,parseFloat($('rateIn').value)||0.95));
+  const pitch=Math.min(1.5,Math.max(0.5,parseFloat($('pitchIn').value)||1));
+  let i=0;
+  (function next(){
+    if(gen!==speakGen) return;                 // 已被新的朗讀取代
+    if(i>=chunks.length){                       // 本頁唸完
+      if(narrating && cur<SLIDES.length-1){ advanceTimer=setTimeout(()=>{ if(narrating && gen===speakGen) go(cur+1); },900); }
+      else if(narrating){ stopPlay(); }         // 最後一頁停止
+      return;
+    }
+    const u=new SpeechSynthesisUtterance(chunks[i]);
+    u.lang='zh-TW'; if(zhVoice) u.voice=zhVoice; u.rate=rate; u.pitch=pitch;
+    u.onend=()=>{ if(gen!==speakGen) return; i++;
+      // 句與句之間留一點自然停頓，聽起來比較像人在說話
+      const gap = /[。！？!?]$/.test(chunks[i-1]) ? 260 : 90;
+      setTimeout(()=>{ if(gen===speakGen) next(); }, gap);
+    };
+    u.onerror=()=>{};                           // 取消時的 error 忽略
+    synth.speak(u);
+  })();
+}
+// ---- 統一播放控制 ----
+// 模式一：勾選「朗讀完才換頁」→ 由旁白驅動，唸完整頁才換頁（不受秒數限制）
+// 模式二：取消勾選 → 依上方秒數固定換頁（無旁白）
+function secs(){ let v=parseInt($('secIn').value)||8; return Math.max(1,v)*1000; }
+function uiReset(){
+  $('autoBtn').classList.remove('on'); $('autoBtn').innerHTML='▶ 自動播放';
+  $('speakBtn').classList.remove('on'); $('speakBtn').innerHTML='🔊 朗讀旁白';
+  $('fsAuto').innerHTML='▶ 自動播放'; $('fsSpeak').innerHTML='🔊 朗讀旁白';
+  badge.classList.remove('show');
+}
+function stopPlay(){                     // 停止所有播放（計時＋旁白）
+  clearInterval(autoTimer); autoTimer=null;
+  narrating=false; if(synth) synth.cancel(); clearTimeout(advanceTimer);
+  uiReset();
+}
+function startTimer(){                   // 秒數驅動（無旁白）
+  stopPlay(); autoTimer=setInterval(nextS,secs());
+  $('autoBtn').classList.add('on'); $('autoBtn').innerHTML='⏸ 停止播放';
+  $('fsAuto').innerHTML='⏸ 停止播放';
+  badge.textContent='自動播放中…'; badge.classList.add('show');
+}
+function startNarrate(){                 // 旁白驅動：唸完才換頁
+  stopPlay(); narrating=true;
+  $('speakBtn').classList.add('on'); $('speakBtn').innerHTML='⏹ 停止朗讀';
+  $('autoBtn').classList.add('on'); $('autoBtn').innerHTML='⏸ 停止播放';
+  $('fsSpeak').innerHTML='⏹ 停止朗讀'; $('fsAuto').innerHTML='⏸ 停止播放';
+  badge.textContent='旁白朗讀中…'; badge.classList.add('show');
+  speakCurrent();
+}
+function isPlaying(){ return !!autoTimer || narrating; }
+function startPlay(){ $('waitSpeak').checked ? startNarrate() : startTimer(); }
+function togglePlay(){ isPlaying()?stopPlay():startPlay(); }
 
-  render();
+$('autoBtn').onclick=togglePlay;
+$('fsAuto').onclick=togglePlay;
+$('speakBtn').onclick=()=>{ narrating?stopPlay():startNarrate(); };
+$('fsSpeak').onclick=()=>{ narrating?stopPlay():startNarrate(); };
+// 調整語速或音調時，若正在朗讀則即時套用到本頁
+$('rateIn').addEventListener('change',()=>{ if(narrating) speakCurrent(); });
+$('pitchIn').addEventListener('change',()=>{ if(narrating) speakCurrent(); });
+
+$('next').onclick=nextS; $('prev').onclick=prevS;
+$('fsNext').onclick=nextS; $('fsPrev').onclick=prevS;
+
+jumpIn.addEventListener('change',()=>{
+  let v=parseInt(jumpIn.value)||1; v=Math.max(1,Math.min(SLIDES.length,v)); go(v-1);
+});
+
+// ---- fullscreen ----
+function openFS(){
+  fs.classList.add('show'); render();
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+}
+function closeFS(){
+  fs.classList.remove('show');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+$('fsBtn').onclick=openFS; $('fsExit').onclick=closeFS;
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && fs.classList.contains('show')) closeFS(); });
+
+// ---- theme ----
+$('themeBtn').onclick=()=>{
+  const h=document.documentElement, b=document.body;
+  const dark=b.getAttribute('data-theme')!=='dark';
+  b.setAttribute('data-theme',dark?'dark':'light');
+  h.setAttribute('data-theme',dark?'dark':'light');
+  $('themeBtn').innerHTML=dark?'☀️ 淺色':'🌙 深色';
+};
+// sync html attr initially
+document.documentElement.setAttribute('data-theme','light');
+
+// ---- keyboard ----
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ nextS(); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ prevS(); }
+  else if(e.key==='Escape'){ if(fs.classList.contains('show')) closeFS(); }
+  else if(e.key==='f'||e.key==='F'){ fs.classList.contains('show')?closeFS():openFS(); }
+});
+
+// ---- swipe (touch) on slide & fullscreen ----
+function addSwipe(el){
+  let x0=null;
+  el.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(x0===null)return; const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>45){ dx<0?nextS():prevS(); } x0=null;
+  },{passive:true});
+}
+addSwipe(document.querySelector('.slide-pane'));
+addSwipe(fs);
+
+// mouse wheel on filmstrip -> horizontal scroll
+strip.addEventListener('wheel',e=>{ if(e.deltaY){ strip.scrollLeft+=e.deltaY; e.preventDefault(); } },{passive:false});
+
+// 離開頁面時停止語音
+window.addEventListener('beforeunload',()=>{ if(synth) synth.cancel(); });
+
+jumpIn.max = SLIDES.length;
+$('jumpTotal').textContent = '/ ' + SLIDES.length;
+render();
 </script>
 </body>
 </html>
