@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AI 評改實驗報告教學流程</title>
+    <title>AI 評改實驗報告教學流程 - Agent 專案工作流與 Word/MD 雙軌輸出指南</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
     <style>
       :root {
         --ink: #1f2933;
@@ -13,11 +15,14 @@
         --soft: #eef5f2;
         --mint: #2f8f83;
         --teal: #156f72;
+        --teal-dark: #0d5355;
         --amber: #b57519;
         --rose: #b14f56;
-        --blue: #3b6ea8;
+        --blue: #185fa5;
+        --purple: #534ab7;
         --white: #ffffff;
-        --shadow: 0 18px 45px rgba(31, 41, 51, 0.08);
+        --shadow: 0 16px 36px rgba(31, 41, 51, 0.08);
+        --font-serif: "Noto Serif TC", serif;
       }
 
       * {
@@ -30,24 +35,25 @@
           "PingFang TC", "Microsoft JhengHei", sans-serif;
         color: var(--ink);
         background: var(--paper);
-        line-height: 1.65;
+        line-height: 1.7;
       }
 
       a {
         color: inherit;
+        text-decoration: none;
       }
 
       .topbar {
         position: sticky;
         top: 0;
-        z-index: 10;
+        z-index: 100;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
         padding: 12px clamp(18px, 4vw, 56px);
         border-bottom: 1px solid rgba(217, 226, 236, 0.86);
-        background: rgba(251, 252, 253, 0.92);
+        background: rgba(251, 252, 253, 0.94);
         backdrop-filter: blur(14px);
       }
 
@@ -59,19 +65,29 @@
         white-space: nowrap;
       }
 
-      .brand-mark,
-      .icon {
+      .brand-mark {
         display: grid;
         place-items: center;
         flex: 0 0 auto;
-      }
-
-      .brand-mark {
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         border-radius: 8px;
         background: var(--teal);
         color: var(--white);
+        font-size: 15px;
+      }
+
+      .brand-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .brand-author {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-left: 6px;
       }
 
       nav {
@@ -82,12 +98,13 @@
       }
 
       nav a {
-        padding: 7px 10px;
+        padding: 8px 12px;
         border-radius: 8px;
         color: var(--muted);
-        font-size: 14px;
-        text-decoration: none;
+        font-size: 14.5px;
+        font-weight: 600;
         white-space: nowrap;
+        transition: all .15s;
       }
 
       nav a:hover {
@@ -102,45 +119,55 @@
 
       .hero {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.84fr);
+        grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
         align-items: center;
         gap: clamp(28px, 5vw, 64px);
-        min-height: calc(100vh - 68px);
-        padding: clamp(44px, 7vw, 84px) 0 clamp(28px, 5vw, 56px);
+        min-height: calc(90vh - 68px);
+        padding: clamp(40px, 6vw, 76px) 0 clamp(28px, 4vw, 52px);
       }
 
       .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         color: var(--teal);
-        font-size: 15px;
-        font-weight: 800;
+        font-size: 14.5px;
+        font-weight: 700;
+        background: var(--soft);
+        padding: 4px 12px;
+        border-radius: 16px;
+        margin-bottom: 14px;
       }
 
-      h1,
-      h2,
-      h3 {
+      h1, h2, h3, h4 {
         margin: 0;
-        line-height: 1.18;
+        line-height: 1.25;
       }
 
       h1 {
         max-width: 820px;
-        margin-top: 14px;
-        font-size: clamp(38px, 6vw, 72px);
+        font-size: clamp(32px, 4.8vw, 54px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
       }
 
       h2 {
-        font-size: clamp(28px, 4vw, 42px);
+        font-size: clamp(26px, 3.5vw, 36px);
+        font-weight: 700;
       }
 
       h3 {
-        font-size: 21px;
+        font-size: 20px;
+        font-weight: 700;
       }
 
       .lead {
         max-width: 760px;
-        margin: 22px 0 0;
+        margin: 20px 0 0;
         color: var(--muted);
-        font-size: clamp(17px, 2vw, 21px);
+        font-size: clamp(16px, 1.8vw, 19px);
+        line-height: 1.75;
       }
 
       .hero-actions {
@@ -154,15 +181,21 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
+        gap: 8px;
         min-height: 44px;
-        padding: 10px 15px;
+        padding: 10px 18px;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--white);
         color: var(--ink);
-        font-weight: 750;
-        text-decoration: none;
+        font-weight: 700;
+        font-size: 15px;
+        transition: all .15s;
+        cursor: pointer;
+      }
+
+      .button:hover {
+        background: #f1f5f9;
       }
 
       .button.primary {
@@ -171,14 +204,18 @@
         color: var(--white);
       }
 
+      .button.primary:hover {
+        background: var(--teal-dark);
+      }
+
       .hero-visual {
         position: relative;
-        min-height: 480px;
+        min-height: 490px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 12px;
         background:
-          linear-gradient(135deg, rgba(47, 143, 131, 0.11), transparent 36%),
-          linear-gradient(45deg, rgba(181, 117, 25, 0.12), transparent 42%),
+          linear-gradient(135deg, rgba(47, 143, 131, 0.12), transparent 45%),
+          linear-gradient(45deg, rgba(181, 117, 25, 0.1), transparent 45%),
           #ffffff;
         box-shadow: var(--shadow);
         overflow: hidden;
@@ -236,24 +273,42 @@
 
       .sheet {
         position: absolute;
-        left: 34px;
-        bottom: 34px;
-        width: min(360px, calc(100% - 68px));
-        padding: 22px;
+        left: 28px;
+        bottom: 28px;
+        width: min(390px, calc(100% - 56px));
+        padding: 20px;
         border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.94);
-        box-shadow: 0 12px 30px rgba(31, 41, 51, 0.1);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 12px 30px rgba(31, 41, 51, 0.12);
+        backdrop-filter: blur(8px);
+      }
+
+      .sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .sheet-header h3 {
+        font-size: 15.5px;
+        color: var(--teal);
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
 
       .sheet-row {
         display: grid;
-        grid-template-columns: 86px 1fr 44px;
+        grid-template-columns: 86px 1fr 65px;
         gap: 10px;
         align-items: center;
-        padding: 10px 0;
+        padding: 8px 0;
         border-bottom: 1px solid var(--line);
-        font-size: 14px;
+        font-size: 13.5px;
       }
 
       .sheet-row:last-child {
@@ -274,13 +329,13 @@
       }
 
       section {
-        padding: clamp(44px, 7vw, 78px) 0;
+        padding: clamp(48px, 6vw, 84px) 0;
         border-top: 1px solid var(--line);
       }
 
       .section-head {
         display: grid;
-        grid-template-columns: minmax(0, 0.9fr) minmax(260px, 0.55fr);
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.6fr);
         gap: 28px;
         align-items: end;
         margin-bottom: 28px;
@@ -289,200 +344,213 @@
       .section-head p {
         margin: 0;
         color: var(--muted);
+        font-size: 16px;
       }
 
-      .grid {
+      .grid-3 {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
+        gap: 18px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
       }
 
       .card {
-        min-height: 100%;
-        padding: 20px;
+        padding: 22px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--white);
-      }
-
-      .card strong {
-        color: var(--teal);
-      }
-
-      .step {
-        display: grid;
-        grid-template-columns: 54px 1fr;
-        gap: 16px;
-        padding: 22px 0;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .step:last-child {
-        border-bottom: 0;
-      }
-
-      .step-number {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 8px;
-        background: var(--soft);
-        color: var(--teal);
-        font-weight: 900;
-      }
-
-      .step p {
-        margin: 9px 0 0;
-        color: var(--muted);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
       }
 
       .rubric {
         width: 100%;
         border-collapse: collapse;
-        overflow: hidden;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: var(--white);
+        overflow: hidden;
+        margin-top: 16px;
       }
 
       .rubric th,
       .rubric td {
-        padding: 14px;
+        padding: 14px 16px;
         border-bottom: 1px solid var(--line);
         text-align: left;
         vertical-align: top;
+        font-size: 15px;
       }
 
       .rubric th {
         background: var(--soft);
         color: var(--teal);
-        font-size: 14px;
+        font-weight: 700;
+        font-size: 14.5px;
       }
 
       .rubric tr:last-child td {
         border-bottom: 0;
       }
 
+      .badge {
+        display: inline-block;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 12px;
+        white-space: nowrap;
+      }
+      .badge-group { background: #e0f2fe; color: #0369a1; }
+      .badge-personal { background: #dcfce7; color: #15803d; }
+      .badge-deduct { background: #fee2e2; color: #b91c1c; }
+      .badge-note { background: #fef3c7; color: #b45309; }
+
       .prompt-box {
         position: relative;
-        margin-top: 16px;
-        padding: 20px;
+        margin-top: 12px;
+        padding: 16px 18px;
         border: 1px solid #bfd3d0;
         border-radius: 8px;
-        background: #f6fbfa;
+        background: #f8fbfa;
         color: #173f43;
+      }
+
+      .prompt-box pre {
+        margin: 0;
+        font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+        font-size: 13.5px;
+        line-height: 1.7;
         white-space: pre-wrap;
       }
 
-      .prompt-box code {
-        font-family: "SFMono-Regular", Consolas, monospace;
-        font-size: 14px;
+      .prompt-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
       }
 
-      .two-col {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 16px;
+      .prompt-badge {
+        font-size: 12.5px;
+        font-weight: 700;
+        background: #e2ece9;
+        color: var(--teal);
+        padding: 3px 10px;
+        border-radius: 12px;
       }
 
-      .checklist {
-        display: grid;
-        gap: 12px;
-      }
-
-      .check-item {
-        display: grid;
-        grid-template-columns: 28px 1fr;
-        gap: 12px;
-        padding: 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
+      .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
         background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px 12px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: all .15s;
       }
 
-      .checkmark {
-        display: grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: var(--teal);
-        color: var(--white);
-        font-size: 14px;
-        font-weight: 900;
+      .copy-btn:hover {
+        color: var(--teal);
+        border-color: var(--teal);
       }
+
+      .agent-meta-tag {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: #f1f5f9;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        margin-bottom: 10px;
+      }
+      .agent-meta-tag span strong {
+        color: var(--teal);
+      }
+
+      .format-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 11.5px;
+      }
+      .fb-word { background: #dbeafe; color: #1e40af; }
+      .fb-md { background: #e2e8f0; color: #334155; }
+      .fb-csv { background: #dcfce7; color: #166534; }
 
       details {
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--white);
+        transition: all .2s;
       }
 
       details + details {
         margin-top: 12px;
       }
 
+      details[open] {
+        border-color: var(--teal);
+      }
+
       summary {
         cursor: pointer;
         padding: 16px 18px;
-        font-weight: 800;
+        font-weight: 700;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      summary::after {
+        content: "▾";
+        font-size: 18px;
+        color: var(--teal);
+        transition: transform .2s;
+      }
+
+      details[open] summary::after {
+        transform: rotate(180deg);
       }
 
       details > div {
         padding: 0 18px 18px;
         color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
       }
 
       .footer {
-        padding: 38px 0 56px;
+        padding: 42px 0 64px;
+        border-top: 1px solid var(--line);
         color: var(--muted);
-        font-size: 14px;
+        font-size: 14.5px;
+        text-align: center;
       }
 
       @media (max-width: 900px) {
-        .hero,
-        .section-head,
-        .two-col {
+        .hero, .section-head, .grid-3, .grid-2 {
           grid-template-columns: 1fr;
         }
-
-        .hero {
-          min-height: auto;
-        }
-
-        .hero-visual {
-          min-height: 400px;
-        }
-
-        .grid {
-          grid-template-columns: 1fr;
-        }
-
+        .hero { min-height: auto; }
+        .hero-visual { min-height: 420px; }
         .topbar {
-          align-items: flex-start;
           flex-direction: column;
-        }
-      }
-
-      @media print {
-        .topbar,
-        .hero-actions {
-          display: none;
-        }
-
-        body {
-          background: white;
-        }
-
-        main {
-          width: 100%;
-        }
-
-        section,
-        .hero {
-          break-inside: avoid;
-          padding: 24px 0;
+          align-items: flex-start;
         }
       }
     </style>
@@ -490,29 +558,34 @@
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">AI</span>
-        <span>自然科實驗報告 AI 評改教學</span>
-        <span style="font-size: 14px; font-weight: normal; color: var(--muted); margin-left: 8px;">臺北麗山高中 林獻升老師</span>
+        <span class="brand-mark"><i class="ti ti-robot"></i></span>
+        <span class="brand-title">自然科實驗報告 AI Agent 工作流教學</span>
+        <span class="brand-author">臺北市立麗山高中 林獻升老師</span>
       </div>
       <nav aria-label="頁面導覽">
-        <a href="#flow">教學流程</a>
-        <a href="#rubric">評量標準</a>
-        <a href="#prompts">提示詞</a>
-        <a href="#quality">檢核</a>
+        <a href="#flow"><i class="ti ti-list-numbers"></i> Agent 六步驟工作流</a>
+        <a href="#rubric"><i class="ti ti-table"></i> 評量規準總覽</a>
+        <a href="#prompts"><i class="ti ti-terminal-2"></i> Word/MD 專案提示詞庫</a>
+        <a href="#architecture"><i class="ti ti-folder"></i> 專案檔案結構</a>
+        <a href="#quality"><i class="ti ti-check"></i> 人機協作檢核</a>
       </nav>
     </header>
 
     <main>
+      <!-- Hero 區塊 -->
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <div class="eyebrow">高中生物顯微測量實驗報告範例</div>
-          <h1 id="page-title">教老師用 AI 建立評分規準，穩定評改學生實驗報告</h1>
+          <div class="eyebrow"><i class="ti ti-file-word"></i> 支援 Word (.docx) 與 Markdown 雙軌輸出</div>
+          <h1 id="page-title">以 Agent 專案工作流，在硬碟自動產出 Word 檔案與評量成績單</h1>
           <p class="lead">
-            這份教學頁把「參考解答、扣分規則、照片佐證、小組分與個人分、試評修正」整理成一套可操作流程。老師可以先用顯微測量實驗練習，再遷移到其他自然科實驗報告。
+            傳統對話 AI 只能產生純文字，老師還得辛苦手動複製到 Word；<br>
+            <strong>真正的 Agent 直接在電腦硬碟中讀取教材，同時自動產出「可修改的 Word 檔 (.docx)」與「自動化 Markdown 檔 (.md)」！</strong><br>
+            老師能隨時用 Word 開啟自由增修配分、排版列印或送教研會審題，真正結合 AI 的運算效率與教師的教學主導權。
           </p>
           <div class="hero-actions">
-            <a class="button primary" href="#flow">開始教學流程</a>
-            <a class="button" href="#prompts">取得 AI 提示詞</a>
+            <a class="button primary" href="#flow"><i class="ti ti-player-play-filled"></i> 進入 Agent 六步驟教學</a>
+            <a class="button" href="#prompts"><i class="ti ti-terminal"></i> 複製 Word/MD 雙軌指令</a>
+            <a class="button" href="#rubric"><i class="ti ti-file-text"></i> 查閱 v2.0 實務規準</a>
           </div>
         </div>
 
@@ -524,169 +597,441 @@
             <div class="scope-base"></div>
           </div>
           <div class="sheet">
-            <h3>評改輸出</h3>
-            <div class="sheet-row">
-              <span>小組分</span>
-              <div class="bar"><span style="width: 82%"></span></div>
-              <b>80</b>
+            <div class="sheet-header">
+              <h3><i class="ti ti-folder-check"></i> Agent 雙軌檔案自動落盤</h3>
+              <span class="badge badge-group">硬碟直寫</span>
             </div>
             <div class="sheet-row">
-              <span>個人分</span>
-              <div class="bar"><span style="width: 74%"></span></div>
-              <b>20</b>
+              <span>參考解答</span>
+              <div class="bar"><span style="width: 100%"></span></div>
+              <b><span class="format-badge fb-word">.docx</span> <span class="format-badge fb-md">.md</span></b>
             </div>
             <div class="sheet-row">
-              <span>回饋</span>
-              <div class="bar"><span style="width: 92%"></span></div>
-              <b>明確</b>
+              <span>評分標準</span>
+              <div class="bar"><span style="width: 100%"></span></div>
+              <b><span class="format-badge fb-word">.docx</span> <span class="format-badge fb-md">.md</span></b>
+            </div>
+            <div class="sheet-row">
+              <span>正式 SOP</span>
+              <div class="bar"><span style="width: 100%"></span></div>
+              <b><span class="format-badge fb-word">.docx</span> <span class="format-badge fb-md">.md</span></b>
+            </div>
+            <div class="sheet-row">
+              <span>全班成績</span>
+              <div class="bar"><span style="width: 100%"></span></div>
+              <b><span class="format-badge fb-csv">.csv</span></b>
+            </div>
+            <div style="margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5;">
+              📁 <code>output/3顯微測量技術_參考解答.docx</code> (教師可自由修改)<br>
+              📁 <code>output/4顯微測量技術_評分標準.docx</code> (教研會/列印存查)<br>
+              📁 <code>output/5顯微測量_SOP.docx</code> (完整評量手冊)<br>
+              📁 <code>output/試批結果/全班成績彙整表.csv</code> (匯入成績系統)
             </div>
           </div>
         </div>
       </section>
 
+      <!-- 第一章：六步驟教學工作流 -->
       <section id="flow">
         <div class="section-head">
           <div>
-            <div class="eyebrow">從文件步驟轉成教學節奏</div>
-            <h2>六步驟工作流</h2>
+            <div class="eyebrow"><i class="ti ti-stairs"></i> 核心實作工作流</div>
+            <h2>自然科實驗 Agent 評改六步驟工作流</h2>
           </div>
           <p>
-            原始流程的精神是先建立「可供 AI 判斷的標準」，再用實際學生作品測試，最後回頭修正。教學時要讓老師知道：AI 不是直接評分機，而是依照老師給的規準執行判讀。
+            每個步驟均具備「輸入路徑 (Input)、任務規則 (Task)、輸出 Word/MD 雙軌目標 (Output)」三項規範，教老師如何引導 Agent 在電腦硬碟中一步步建立起完整評量專案。
           </p>
         </div>
 
-        <div class="iframe-container" style="margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); background: var(--white); width: 100%;">
-          <iframe src="2建立評量標準步驟.html?v=1.0.2" style="width: 100%; height: 750px; border: none; display: block;" title="AI 評改實驗報告六步驟流程"></iframe>
+        <!-- 嵌入互動式步驟頁面 -->
+        <div style="margin-top: 20px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); background: var(--white); width: 100%;">
+          <iframe src="2建立評量標準步驟.html?v=2.2.0" style="width: 100%; height: 860px; border: none; display: block;" title="AI 評改實驗報告六步驟流程"></iframe>
         </div>
       </section>
 
+      <!-- 第二章：評量架構與規準總覽 -->
       <section id="rubric">
         <div class="section-head">
           <div>
-            <div class="eyebrow">建議優化版</div>
-            <h2>顯微測量實驗報告評量架構</h2>
+            <div class="eyebrow"><i class="ti ti-table"></i> v2.0 實務優化版本</div>
+            <h2>顯微測量實驗報告評量規準總覽</h2>
           </div>
           <p>
-            這個版本保留原始文件的 80 分小組分與 20 分個人分，但把 AI 容易誤判的地方拆成更明確的判斷欄位。
+            經由真實學生報告試批後校準的「實務優化版」規準，保留小組 80 扣分制與個人 20 給分制，並注入「系統性除法失誤保護上限」、「照片排版錯位酌扣」與「量化反思卓越指標」。
           </p>
         </div>
 
         <table class="rubric">
           <thead>
             <tr>
-              <th>評量區塊</th>
-              <th>分數</th>
-              <th>AI 判斷重點</th>
-              <th>建議扣分規則</th>
+              <th style="width: 22%">評量區塊</th>
+              <th style="width: 12%">配分機制</th>
+              <th style="width: 34%">Agent 檢核核心指標</th>
+              <th>扣分／給分實務規準（v2.0 優化）</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>目鏡測微器校正數據表</td>
-              <td>30</td>
-              <td>三個倍率是否都有填寫、數據是否合理、單位換算是否正確。</td>
-              <td>每一倍率主要數據錯誤扣 10 分；若只是格式或單位標示小錯，可酌扣 1 至 3 分。</td>
+              <td>
+                <strong>目鏡測微器校正</strong><br>
+                <span class="badge badge-group">小組扣分制</span>
+              </td>
+              <td>滿分 30 分<br><small style="color:var(--muted)">三倍率各 10 分</small></td>
+              <td>
+                • 40X：25 μm<br>
+                • 100X：10 μm<br>
+                • 400X：2.5 μm
+              </td>
+              <td>
+                • 單一數值錯誤或缺漏：每格 <span class="badge badge-deduct">−10 分</span>。<br>
+                • <strong>40X 與 100X 寫反</strong>：<span class="badge badge-deduct">−20 分</span>（嚴重觀念混淆）。<br>
+                • <strong>【實務優化】系統性除法失誤保護上限</strong>：若因除錯同一小數點（如 2.5 / 1.0 / 0.25），雖然連錯 3 格，<span class="badge badge-note">設定扣分上限為 15 分</span>，避免全盤否定學生實驗。
+              </td>
             </tr>
             <tr>
-              <td>生物材料實際大小測量</td>
-              <td>25</td>
-              <td>至少三種標本、每種標本有測量數據、計算過程與結果一致。</td>
-              <td>少一種標本扣 5 分；測量與換算明顯錯誤依嚴重程度扣分。</td>
+              <td>
+                <strong>生物材料測量</strong><br>
+                <span class="badge badge-group">小組扣分制</span>
+              </td>
+              <td>滿分 25 分</td>
+              <td>
+                • 至少測量 3 種不同標本<br>
+                • 測微器格數換算過程一致<br>
+                • 數值符合微米 (μm) 合理物理尺度
+              </td>
+              <td>
+                • 少測一種標本：<span class="badge badge-deduct">−5 分</span>。<br>
+                • 格數換算有邏輯矛盾或計算偏差過大：<span class="badge badge-deduct">−2～3 分</span>。<br>
+                • 未標明微米 (μm) 單位：<span class="badge badge-deduct">−1 分</span>。
+              </td>
             </tr>
             <tr>
-              <td>顯微照片佐證</td>
-              <td>5</td>
-              <td>是否提供顯微照片並貼於表格後方，能否對應測量樣本。</td>
-              <td>只要缺照片佐證，統一扣 5 分；照片不清或無法對應樣本，於評語提醒。</td>
+              <td>
+                <strong>顯微照片佐證</strong><br>
+                <span class="badge badge-group">小組扣分制</span>
+              </td>
+              <td>滿分 5 分</td>
+              <td>
+                • 每種標本皆有清晰照片佐證<br>
+                • 能判讀刻度或標本細胞輪廓<br>
+                • 照片位置與數據表格之對應性
+              </td>
+              <td>
+                • <strong>完全缺少照片佐證</strong>：統一 <span class="badge badge-deduct">−5 分</span>（不論少幾張，不重複累扣）。<br>
+                • <strong>【實務優化】照片放錯位置（如放於文末）</strong>：實務上學生常排版在最後頁，改為<span class="badge badge-deduct">排版瑕疵酌扣 2 分</span>，不視為完全缺照。<br>
+                • 照片模糊至無法判讀刻度：<span class="badge badge-deduct">−5 分</span>。<br>
+                • 掃描模糊存疑：<span class="badge badge-note">標註「⚠ 請教師人工確認」暫不扣分</span>。
+              </td>
             </tr>
             <tr>
-              <td>問題與討論</td>
-              <td>20</td>
-              <td>是否理解顯微測量原理、誤差來源、校正意義與實驗結果解釋。</td>
-              <td>每題完全錯誤扣 5 分；部分正確需指出正確概念與缺漏概念。</td>
+              <td>
+                <strong>問題與討論</strong><br>
+                <span class="badge badge-group">小組扣分制</span>
+              </td>
+              <td>滿分 20 分<br><small style="color:var(--muted)">共 7 題</small></td>
+              <td>
+                • 測量原理、誤差來源、換算邏輯<br>
+                • 解釋為何物鏡切換需重新校正<br>
+                • 蓋玻片氣泡與調焦技巧分析
+              </td>
+              <td>
+                • 每題完全錯誤或留白：<span class="badge badge-deduct">−5 分/題</span>。<br>
+                • 部分概念缺漏：<span class="badge badge-deduct">−2～3 分/題</span>（最多扣至 20 分）。
+              </td>
             </tr>
             <tr>
-              <td>個人心得與感想</td>
-              <td>20</td>
-              <td>每位學生是否標示班級座號、是否連結實驗知識、操作過程與學習反思。</td>
-              <td>缺個人標示、內容空泛、未連結實驗，各依程度扣分；需分別給個人回饋。</td>
+              <td>
+                <strong>個人心得與反思</strong><br>
+                <span class="badge badge-personal">個人給分制</span>
+              </td>
+              <td>滿分 20 分<br><small style="color:var(--muted)">獨立評分</small></td>
+              <td>
+                • <strong>知識面 (10分)</strong>：概念連結與量化數據<br>
+                • <strong>技能情意 (10分)</strong>：操作痛點、誤差改進與小組協作
+              </td>
+              <td>
+                分三級給分（優等 7–10 / 尚可 3–6 / 待加強 0–2）：<br>
+                • <strong>知識面卓越標準</strong>：能具體引用實驗測得微米數值（如頭髮 80μm）並與理論比對。<br>
+                • <strong>技能情意卓越標準</strong>：能指認具體操作誤差並提出排錯策略。
+              </td>
             </tr>
           </tbody>
         </table>
+
+        <div style="margin-top: 16px; padding: 14px 18px; background: #fff8e6; border: 1px solid #fed7aa; border-radius: 8px; font-size: 14.5px; color: #9a3412;">
+          <strong>⚠️ 零分與特殊事件處理防呆機制：</strong>
+          心得缺交或明顯由 AI 代寫套話者，個人分直接評為 0 分；若心得出現粗俗字眼或辱罵文字，個人反思分 0 分並從小組基本分加扣 3 分，系統主動標註送交導師與學務處。
+        </div>
       </section>
 
+      <!-- 第三章：Agent 專案提示詞庫（含 Word 與 MD 雙軌） -->
       <section id="prompts">
         <div class="section-head">
           <div>
-            <div class="eyebrow">可直接複製使用</div>
-            <h2>三段式 AI 提示詞</h2>
+            <div class="eyebrow"><i class="ti ti-terminal"></i> 實作命令庫</div>
+            <h2>Agent 專案提示詞庫（Word + Markdown 雙軌規格）</h2>
           </div>
           <p>
-            建議教老師不要一次把所有任務丟給 AI，而是分成「建立規準、試評、修正」三段。這樣更容易發現問題，也比較能維持評分公平。
+            指令明確要求 Agent 同時產出 Markdown（供後續批改與程式讀取）與 <strong>Word 檔（供教師開啟微調增修、列印出題）</strong>，直接落盤於專案目錄。
           </p>
         </div>
 
-        <div class="grid">
+        <div class="grid-2">
+          <!-- Prompt 1 -->
           <article class="card">
-            <h3>提示詞一：建立評分規準</h3>
-            <div class="prompt-box"><code>你是高中生物教師與實驗報告評量專家。請根據我提供的實驗講義、表格、問題與參考解答，建立一份 AI 可執行的評分規準。請分成小組基本分 80 分與個人心得分 20 分，列出每一項評量重點、滿分、扣分條件、可接受答案範圍，以及需要提醒學生改進的常見問題。</code></div>
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 1 · 建立知識基礎</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-1', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>生成參考解答並同時產出 Word / MD</h3>
+            <div class="agent-meta-tag">
+              <span><strong>讀取：</strong><code>講義與記錄本.pdf</code></span>
+              <span><strong>輸出：</strong><code>解答.md</code> ＋ <code>解答.docx</code></span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-1">【Agent 專案任務：建立實驗參考解答（Word + MD 雙軌輸出）】
+1. 讀取輸入 (Input)：請讀取專案目錄中的教學簡報與實驗講義：
+   • `./1顯微測量技術實驗講義.pdf` 與 `./1顯微測量技術實驗記錄.pdf`
+2. 核心任務 (Task)：
+   • 分析 40X、100X、400X 目鏡測微器每格長度理論值 (μm)。
+   • 整理生物標本典型尺寸範圍、問題討論 1~7 題詳解與三面向滿分心得。
+3. 輸出寫入 (Output)：
+   • 建立 `output/` 目錄。
+   • 寫入 Markdown：`output/3顯微測量技術實驗記錄_參考解答.md`（供 Agent 檢索）。
+   • 寫入 Word 檔：`output/3顯微測量技術實驗記錄_參考解答.docx`（含完整表格與清晰排版，方便教師用 Word 直接增刪修改）。
+   • 完成後在終端回報檔案路徑。</pre>
+            </div>
           </article>
 
+          <!-- Prompt 2 -->
           <article class="card">
-            <h3>提示詞二：試評學生報告</h3>
-            <div class="prompt-box"><code>請依照上述評分規準，試評以下學生實驗報告。請先列出小組共同扣分，再分別評每位學生的個人心得。輸出需包含：小組基本分、每位學生個人分、總分、扣分原因、心得優點、可改進之處，以及你對評分規準是否需要修正的建議。</code></div>
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 2 · 訂定評分標準</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-2', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>建構雙軌規準，輸出 Word / MD</h3>
+            <div class="agent-meta-tag">
+              <span><strong>讀取：</strong><code>output/參考解答.md</code></span>
+              <span><strong>輸出：</strong><code>評分標準.docx</code> ＋ <code>.md</code></span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-2">【Agent 專案任務：建構雙軌實驗評分規準（雙格式輸出）】
+1. 讀取輸入 (Input)：讀取 `output/3顯微測量技術實驗記錄_參考解答.md`。
+2. 核心任務 (Task)：
+   • 小組分 (80分)：校正表錯誤扣 10 分、40/100 寫反扣 20 分。
+   • 系統性失誤保護上限：同類除法失誤連環出錯，扣分上限設定為 15 分。
+   • 個人反思分 (20分)：知識面 (10) 與技能情意面 (10) 訂定「優等 7–10 / 尚可 3–6 / 待加強 0–2」指標。
+   • 零分條款：缺交、AI 代寫、不雅字眼處置規範。
+3. 輸出寫入 (Output)：
+   • 產出 Markdown：`output/4顯微測量技術_實驗報告評分標準.md`。
+   • 產出 Word 檔：`output/4顯微測量技術_實驗報告評分標準.docx`（包含扣分對照表格與描述語，便於教師列印或手動微調配分）。</pre>
+            </div>
           </article>
 
+          <!-- Prompt 3 -->
           <article class="card">
-            <h3>提示詞三：修正正式版</h3>
-            <div class="prompt-box"><code>請根據剛才試評結果，修正顯微測量實驗報告的參考解答與評分規準.請讓規準更明確、可重複使用，並特別設定：缺少顯微照片佐證時統一扣 5 分，不因缺少照片數量重複扣分。最後請輸出正式版評分規準與正式批改提示詞。</code></div>
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 3 · 加入照片規則</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-3', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>同步更新 Word / MD，注入排版容錯</h3>
+            <div class="agent-meta-tag">
+              <span><strong>目標：</strong><code>評分標準.docx / .md</code></span>
+              <span><strong>動作：</strong>同步就地更新雙檔案</span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-3">【Agent 專案任務：更新顯微照片佐證規則（同步更新 MD 與 Word）】
+1. 修改目標 (Target)：更新 `output/4顯微測量技術_實驗報告評分標準.md` 與 `.docx`。
+2. 注入規則 (Task)：
+   • 擴充照片四層級判讀：①完整佐證（不扣分）；②照片放末頁或附錄（視為排版瑕疵酌扣 2 分，不直接扣 5 分）；③完全缺照（統一扣 5 分）；④掃描模糊存疑（標記「⚠ 請教師人工確認」暫不扣分）。
+3. 輸出規範 (Output)：
+   • 同步更新 Markdown 與 Word (.docx) 檔，確保兩份檔案規準內容完全一致。</pre>
+            </div>
+          </article>
+
+          <!-- Prompt 4 -->
+          <article class="card">
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 4 · 個人 vs 小組</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-4', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>規範 Word/MD 成績單與 CSV 總表</h3>
+            <div class="agent-meta-tag">
+              <span><strong>更新：</strong><code>評分標準.docx / .md</code></span>
+              <span><strong>規格：</strong>Word/MD 成績單 ＋ CSV 總表</span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-4">【Agent 專案任務：設定雙層計分與學生成績單格式（Word + MD + CSV）】
+1. 任務規範 (Task)：在評分標準末尾定義批改演算法：
+   • 總分 ＝ 小組基本分 (80) ＋ 個人反思分 (20)。
+   • 學生漏寫座號者，列入「未標記學生待查」，嚴禁自行合併。
+2. 產出檔案規格定義 (Output Specifications)：
+   • 學生個人化成績單（雙格式）：產出 `output/成績單/[報告檔名]_成績單.md` 與 `.docx`（方便教師直接列印發還給學生修改反思）。
+   • 全班成績總表（CSV 試算表）：`output/全班成績彙整表.csv`（含檔名,組別,班級,座號,姓名,小組分,反思分,總分,扣分摘要,人工標記）。
+3. 執行更新：寫入 `output/4顯微測量技術_實驗報告評分標準.md` 與 `.docx`。</pre>
+            </div>
+          </article>
+
+          <!-- Prompt 5 -->
+          <article class="card">
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 5 · 試批練習與優化</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-5', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>批量試批作業，落盤成績單與 Word 診斷報告</h3>
+            <div class="agent-meta-tag">
+              <span><strong>讀取：</strong><code>6學生作業/*.pdf</code></span>
+              <span><strong>輸出：</strong><code>成績單.docx/.md</code> ＋ <code>診斷報告.docx</code></span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-5">【Agent 專案任務：執行真實學生報告試批與優化診斷（產出 Word + CSV）】
+1. 輸入讀取 (Input)：讀取評分標準，批閱 `./6學生作業/` 目錄下的真實報告 PDF。
+2. 批量落盤成績單 (Output 1)：
+   • 建立目錄：`output/試批結果/`。
+   • 為每份報告產出成績單 Markdown 與可列印 Word 檔：
+     `output/試批結果/[原檔名]_評改成績單.md` 與 `.docx`。
+   • 輸出全班成績總表：`output/試批結果/試批成績彙總表.csv`。
+3. 優化診斷報告 (Output 2)：
+   • 產出 `output/試批優化建議報告.md` 與 `output/試批優化建議報告.docx`，分析規則歧義、扣分過嚴過寬、真實特例與正式修改建言。
+4. 終端條列所有生成檔案路徑。</pre>
+            </div>
+          </article>
+
+          <!-- Prompt 6 -->
+          <article class="card">
+            <div class="prompt-header">
+              <span class="prompt-badge">步驟 6 · 定稿與 Agent 封裝</span>
+              <button class="copy-btn" onclick="copySnippet('p-code-6', this)"><i class="ti ti-copy"></i> 複製指令</button>
+            </div>
+            <h3>固化正式 SOP Word/MD，封裝跨平台技能</h3>
+            <div class="agent-meta-tag">
+              <span><strong>產出 1：</strong><code>SOP.docx</code> ＋ <code>SOP.md</code></span>
+              <span><strong>產出 2：</strong><code>7技能包/ (Antigravity/OpenCode)</code></span>
+            </div>
+            <div class="prompt-box">
+              <pre id="p-code-6">【Agent 專案任務：固化正式 SOP（Word + MD）與建立專案 Agent 技能】
+1. 輸入讀取 (Input)：讀取前版規準與 `output/試批優化建議報告.md`。
+2. 固化正式 SOP (Output 1)：
+   • 產出 Markdown 定稿本：`output/5顯微測量實驗報告評分標準_SOP.md`。
+   • 產出 Word 定稿本：`output/5顯微測量實驗報告評分標準_SOP.docx`（內含美觀版型、表格邊框、標楷體/新細明體繁中樣式，可直接供教師存查或送印）。
+3. 建立專案技能包 (Output 2)：
+   • 建立目錄 `7顯微測量評改技能包_跨平台通用/`，寫入：
+     ① `SKILL.md`（Antigravity / Gemini 技能檔）
+     ② `.opencode/skills/` 與 `commands/grade.md`（OpenCode 原生指令）
+     ③ `HERMES.md` / `hermes.yaml`（Hermes Agent 配置）
+4. 終端列出所有檔案結構，並說明如何執行 `/grade` 全自動批改。</pre>
+            </div>
           </article>
         </div>
       </section>
 
+      <!-- 第四章：專案目錄架構實踐 -->
+      <section id="architecture">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow"><i class="ti ti-folders"></i> 專案檔案系統落地</div>
+            <h2>建議之 Agent 專案目錄結構（Word/MD 雙軌並存）</h2>
+          </div>
+          <p>
+            Agent 在電腦硬碟中運作時，所有參考解答、評分標準與成績單均保持 <strong>.docx（教師手動修改/列印）</strong> 與 <strong>.md（Agent 程式讀寫）</strong> 雙軌存放，井然有序。
+          </p>
+        </div>
+
+        <div style="background: #1e293b; color: #f8fafc; padding: 22px; border-radius: 10px; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 14px; line-height: 1.8; box-shadow: var(--shadow);">
+          <div>📁 <strong>顯微測量專案根目錄/</strong></div>
+          <div style="color: #94a3b8;">├── 📄 0建立評分標準工作流程_網頁.html  <span style="color:#38bdf8;"># 本教學指南主頁面</span></div>
+          <div style="color: #94a3b8;">├── 📄 2建立評量標準步驟.html        <span style="color:#38bdf8;"># 六步驟 Agent 執行卡片</span></div>
+          <div style="color: #94a3b8;">├── 📄 1顯微測量技術實驗講義.pdf       <span style="color:#a3e635;"># [Input] 教師教學素材</span></div>
+          <div style="color: #94a3b8;">├── 📄 1顯微測量技術實驗記錄.pdf       <span style="color:#a3e635;"># [Input] 空白實驗記錄表格</span></div>
+          <div style="color: #94a3b8;">├── 📁 <strong>6學生作業/</strong>                 <span style="color:#a3e635;"># [Input] 存放學生待批改 PDF</span></div>
+          <div style="color: #cbd5e1;">│   ├── 報告_第一組.pdf</div>
+          <div style="color: #cbd5e1;">│   └── 報告_第二組.pdf</div>
+          <div style="color: #94a3b8;">├── 📁 <strong>output/</strong>                   <span style="color:#fbbf24;"># [Output] Agent 自動落盤目錄（含可修改 Word 與 MD）</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 3顯微測量技術實驗記錄_參考解答.docx  <span style="color:#60a5fa;">← [Word] 教師自由修改</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 3顯微測量技術實驗記錄_參考解答.md    <span style="color:#94a3b8;">← [MD] Agent 快速讀取</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 4顯微測量技術_實驗報告評分標準.docx  <span style="color:#60a5fa;">← [Word] 教研會審閱/列印</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 4顯微測量技術_實驗報告評分標準.md    <span style="color:#94a3b8;">← [MD] Agent 規準</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 5顯微測量實驗報告評分標準_SOP.docx   <span style="color:#60a5fa;">← [Word] 正式評量標準書面存查</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 5顯微測量實驗報告評分標準_SOP.md     <span style="color:#94a3b8;">← [MD] Agent 定稿規準</span></div>
+          <div style="color: #cbd5e1;">│   ├── 📄 全班成績彙整表.csv                  <span style="color:#4ade80;">← [CSV] 直接匯入校務成績系統</span></div>
+          <div style="color: #cbd5e1;">│   └── 📁 <strong>試批結果/</strong> (每份報告均含 .docx 與 .md 成績單)</div>
+          <div style="color: #94a3b8;">└── 📁 <strong>7顯微測量評改技能包_跨平台通用/</strong>  <span style="color:#c084fc;"># 固化為專屬 Agent 技能</span></div>
+          <div style="color: #cbd5e1;">    ├── 📄 SKILL.md (Antigravity/Gemini)</div>
+          <div style="color: #cbd5e1;">    ├── 📁 .opencode/ (OpenCode /grade 原生指令)</div>
+          <div style="color: #cbd5e1;">    └── 📄 HERMES.md / hermes.yaml (Hermes Agent)</div>
+        </div>
+      </section>
+
+      <!-- 第五章：正式批改前教師品質檢核 -->
       <section id="quality">
         <div class="section-head">
           <div>
-            <div class="eyebrow">避免常見問題</div>
-            <h2>正式使用前檢核</h2>
+            <div class="eyebrow"><i class="ti ti-shield-check"></i> 人機協作防線</div>
+            <h2>正式批改前教師檢核清單（QA & Checklist）</h2>
           </div>
           <p>
-            AI 評改最怕規準不清、證據不足與分數不一致。正式導入前，建議用這份清單做最後檢查。
+            Agent 是教師的高效助教，產出 Word 檔就是為了讓教師隨時介入校正。正式匯入全班成績前，請利用此清單完成抽樣複核。
           </p>
         </div>
 
         <details open>
-          <summary>AI 是否知道「哪些分數是小組共用，哪些分數是個人計算」？</summary>
+          <summary>1. 雙層計分是否確實分流？有無發生「重複連環扣」？</summary>
           <div>
-            小組表格與討論題應只算一次，個人心得應分別算。若提示詞沒有清楚指定，AI 容易把小組錯誤重複扣到每位學生身上，或把個人心得平均成同一個分數。
+            打開產出的 Word 或 Markdown 成績單，檢查校正表格的扣分是否只扣在「小組基本分」一次，而非每位組員各扣一次。同時抽查連環失誤，確認系統性失誤保護上限（15分）有確實生效。
           </div>
         </details>
 
         <details>
-          <summary>扣分規則是否避免重複懲罰同一錯誤？</summary>
+          <summary>2. 顯微照片的位置與清晰度判斷是否合乎情理？</summary>
           <div>
-            例如缺少顯微照片時，建議統一扣 5 分，不要因為缺三張照片就重複扣三次。若數據錯誤已扣分，評語可以提醒照片不足，但不要讓同一問題造成不合理低分。
+            確認是否有學生因排版將照片貼於報告末頁而被誤判為「缺交扣 5 分」。若有，應套用「排版瑕疵酌扣 2 分」。對於 Agent 標記「⚠ 請教師人工確認」的模糊照片進行人眼複查。
           </div>
         </details>
 
         <details>
-          <summary>評語是否同時包含優點與可改進之處？</summary>
+          <summary>3. 個人反思評語是否具備實質教育意義？</summary>
           <div>
-            對學生有幫助的 AI 評語應指出「哪裡做對、哪裡需要補強、下次怎麼改」。尤其個人心得要回到知識、情意、技能三個面向，而不是只說內容太少。
+            確認每位學生是否都獲得獨立的評語（指出 1 點優點、1 點改進建議），避免千篇一律的「表現良好」、「內容豐富」等無意義套話。特別檢視是否準確區分知識面與技能情意面。
           </div>
         </details>
 
         <details>
-          <summary>正式批改前是否先完成抽樣複核？</summary>
+          <summary>4. 學生身份標記缺失與特殊言行如何處置？</summary>
           <div>
-            建議老師先抽查高分、中分、低分各一份，確認 AI 判斷與教師期待一致後，再擴大批改。若發現不一致，要回到規準修正，而不是只修改單份報告分數。
+            檢查報告心得未填寫姓名或座號者，Agent 是否正確歸類至「未標記學生待查區」，而非隨意猜測。若出現不雅字眼或 AI 具名檢舉，是否依校規程序啟動抽測面談與輔導機制。
+          </div>
+        </details>
+
+        <details>
+          <summary>5. 全班常態分佈與抽樣校準驗證</summary>
+          <div>
+            建議老師在批改全班前，隨機挑選「高分群、中分群、低分群」各 1 份進行人手評分比對。若平均分落在 70～80 分且人機誤差小於 5 分，即可放心進行批量批改。
           </div>
         </details>
       </section>
 
       <div class="footer">
-        這份頁面可作為教師研習教材，也可改成校內自然科共同備課的 AI 評改工作單。
+        <p>本教學教材由 <strong>臺北市立麗山高級中學 林獻升老師</strong> 設計製作 · 採用創用 CC 姓名標示 4.0 國際授權條款</p>
+        <p style="margin-top: 6px; font-size: 13.5px; opacity: 0.8;">專為高中自然科學探究與實作實驗報告打造之 Agent 專案工作流與 Word/MD 雙軌評量指南</p>
       </div>
     </main>
+
+    <script>
+      function copySnippet(id, btn) {
+        var el = document.getElementById(id);
+        if (!el || !btn) return;
+        navigator.clipboard.writeText(el.innerText.trim()).then(function () {
+          var oldHtml = btn.innerHTML;
+          btn.innerHTML = '<i class="ti ti-check"></i> 指令已複製！';
+          btn.style.borderColor = 'var(--teal)';
+          btn.style.color = 'var(--teal)';
+          setTimeout(function () {
+            btn.innerHTML = oldHtml;
+            btn.style.borderColor = '';
+            btn.style.color = '';
+          }, 1800);
+        });
+      }
+    </script>
   </body>
 </html>

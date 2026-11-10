@@ -3,353 +3,452 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI 評改實驗報告六步驟流程 - 評量標準</title>
+<title>AI 評改實驗報告六步驟流程 - Agent 專案工作流指南</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 <style>
 :root {
   --color-background-info: #e6f2ef;
-  --color-text-info: #3d7a6e;
+  --color-text-info: #156f72;
   --font-serif: 'Noto Serif TC', serif;
-  --color-text-primary: #2d3748;
-  --color-text-secondary: #718096;
+  --color-text-primary: #1f2933;
+  --color-text-secondary: #5b6673;
   --border-radius-lg: 12px;
   --border-radius-md: 8px;
   --color-background-primary: #ffffff;
-  --color-background-secondary: #f7f8fa;
-  --color-border-secondary: #cbd5e0;
+  --color-background-secondary: #f8fafc;
+  --color-border-secondary: #cbd5e1;
   --color-border-tertiary: #e2e8f0;
+  --teal: #156f72;
+  --mint: #2f8f83;
+  --word-blue: #185fa5;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-.wrap{padding:2rem 1.5rem 3rem;max-width:820px;margin:0 auto}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--color-background-secondary);color:var(--color-text-primary);line-height:1.7}
+.wrap{padding:2rem 1.5rem 3.5rem;max-width:880px;margin:0 auto}
 
-/* ===== 首頁：只有六個方塊 ===== */
-.home-head{text-align:center;margin-bottom:2.2rem}
-.home-head .ht-tag{display:inline-block;font-size:18px;font-weight:500;letter-spacing:.06em;background:var(--color-background-info);color:var(--color-text-info);padding:7px 18px;border-radius:20px;margin-bottom:1rem}
-.home-head h1{font-family:var(--font-serif);font-size:36px;font-weight:500;color:var(--color-text-primary);line-height:1.4}
-.home-head .ht-author{font-size:18px;color:var(--color-text-secondary);margin-top:.85rem;letter-spacing:.04em}
+/* ===== 首頁：六個方塊 ===== */
+.home-head{text-align:center;margin-bottom:2.4rem}
+.home-head .ht-tag{display:inline-block;font-size:16px;font-weight:600;letter-spacing:.06em;background:var(--color-background-info);color:var(--color-text-info);padding:6px 18px;border-radius:20px;margin-bottom:1rem}
+.home-head h1{font-family:var(--font-serif);font-size:34px;font-weight:700;color:var(--color-text-primary);line-height:1.35}
+.home-head .ht-author{font-size:16px;color:var(--color-text-secondary);margin-top:.85rem;letter-spacing:.04em}
+.home-head .ht-desc{font-size:16px;color:var(--color-text-secondary);max-width:740px;margin:0.8rem auto 0;line-height:1.7}
 .home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.home-block{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:1.8rem 1.5rem;border:none;border-radius:var(--border-radius-lg);cursor:pointer;color:white;text-align:left;min-height:200px;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.home-block:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.16)}
-.hb-num{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600}
-.hb-title{font-size:24px;font-weight:600;line-height:1.35}
-.hb-sub{font-size:17px;font-weight:400;line-height:1.5;opacity:.92;margin-top:auto}
+.home-block{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:1.6rem 1.4rem;border:none;border-radius:var(--border-radius-lg);cursor:pointer;color:white;text-align:left;min-height:190px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.home-block:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(0,0,0,.15)}
+.hb-num{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+.hb-title{font-size:21px;font-weight:700;line-height:1.35}
+.hb-sub{font-size:15px;font-weight:400;line-height:1.5;opacity:.94;margin-top:auto}
 
 /* ===== 分頁 ===== */
 .page{display:none}
 .page.active{display:block}
 .home.hidden{display:none}
-.back-btn{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:500;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:11px 20px;cursor:pointer;color:var(--color-text-primary);margin-bottom:1.5rem}
-.back-btn:hover{background:var(--color-background-primary)}
-.page-header{display:flex;align-items:center;gap:18px;padding-bottom:1.3rem;margin-bottom:1.3rem;border-bottom:1px solid var(--color-border-tertiary)}
-.ph-num{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;flex-shrink:0;color:white}
-.ph-label{font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
-.ph-title{font-size:28px;font-weight:600;color:var(--color-text-primary);line-height:1.35}
-.pager{display:flex;justify-content:space-between;gap:12px;margin-top:2.2rem;padding-top:1.5rem;border-top:1px solid var(--color-border-tertiary)}
-.pager button{font-size:18px;font-weight:500;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:12px 22px;cursor:pointer;color:var(--color-text-primary)}
-.pager button:hover{background:var(--color-background-secondary)}
+.back-btn{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;background:var(--color-background-primary);border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 18px;cursor:pointer;color:var(--color-text-primary);margin-bottom:1.5rem;transition:background .15s}
+.back-btn:hover{background:#f1f5f9}
+.page-header{display:flex;align-items:center;gap:16px;padding-bottom:1.2rem;margin-bottom:1.4rem;border-bottom:1px solid var(--color-border-tertiary)}
+.ph-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0;color:white}
+.ph-label{font-size:15px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.ph-title{font-size:26px;font-weight:700;color:var(--color-text-primary);line-height:1.35}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--color-border-tertiary)}
+.pager button{font-size:16px;font-weight:600;background:var(--color-background-primary);border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:11px 20px;cursor:pointer;color:var(--color-text-primary);transition:background .15s}
+.pager button:hover{background:#f1f5f9}
 .pager button:disabled{opacity:.35;cursor:default}
 
-/* ===== 共用內容元件 ===== */
-.section-label{font-size:18px;font-weight:600;letter-spacing:.04em;color:var(--color-text-secondary);margin:1.6rem 0 .8rem;display:flex;align-items:center;gap:8px}
-.section-label::before{content:"";width:18px;height:3px;background:var(--color-border-secondary);border-radius:2px}
-.desc-text{font-size:20px;color:var(--color-text-primary);line-height:1.85;margin-bottom:.6rem}
-.tip-box{border-radius:var(--border-radius-md);padding:1.1rem 1.3rem;font-size:19px;line-height:1.75;margin:1.1rem 0;border-left:5px solid}
-.tip-ai{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
-.tip-warn{background:#FAEEDA;border-color:#EF9F27;color:#633806}
-.tip-success{background:#EAF3DE;border-color:#639922;color:#27500A}
-.item-list{list-style:none;display:flex;flex-direction:column;gap:12px}
-.item-list li{display:flex;align-items:flex-start;gap:12px;font-size:19px;color:var(--color-text-primary);line-height:1.75}
-.dot{width:9px;height:9px;border-radius:50%;margin-top:10px;flex-shrink:0;display:block}
-.prompt-block{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1.2rem 1.3rem;font-size:19px;color:var(--color-text-primary);line-height:1.85;margin:.6rem 0;position:relative}
-.prompt-tag{display:inline-block;font-size:16px;font-weight:500;letter-spacing:.05em;padding:5px 14px;border-radius:20px;margin-bottom:12px}
-.copy-btn{position:absolute;top:14px;right:14px;font-size:16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 16px;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px}
-.copy-btn:hover{color:var(--color-text-primary)}
-.prompt-text{padding-right:96px;white-space:pre-wrap}
-.score-table{width:100%;border-collapse:collapse;font-size:18px;margin:.6rem 0;table-layout:fixed}
-.score-table th{font-weight:600;font-size:16px;letter-spacing:.02em;color:var(--color-text-secondary);padding:12px;text-align:left;border-bottom:1px solid var(--color-border-tertiary)}
-.score-table td{padding:14px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top;word-break:break-word;font-size:18px;line-height:1.65}
-.score-table tr:last-child td{border-bottom:none}
-.badge{display:inline-block;font-size:16px;font-weight:500;padding:3px 11px;border-radius:20px;white-space:nowrap}
-.badge-group{background:#B5D4F4;color:#042C53}
-.badge-personal{background:#C0DD97;color:#173404}
-.badge-deduct{background:#F7C1C1;color:#501313}
-.badge-note{background:#B5D4F4;color:#042C53}
-.std-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1.2rem 1.3rem;margin:.6rem 0}
-.std-box>span{font-size:18px;color:var(--color-text-secondary)}
-.std-grid{display:flex;gap:12px;flex-wrap:wrap;margin-top:.8rem}
-.std-pill{flex:1;min-width:130px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:.9rem;text-align:center;background:var(--color-background-primary)}
-.std-pill .sp-mag{font-size:18px;color:var(--color-text-secondary)}
-.std-pill .sp-val{font-family:var(--font-serif);font-size:30px;font-weight:500;color:var(--color-text-primary);margin-top:4px}
-.rule-row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:1rem 1.1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
-.rule-row:last-child{border-bottom:none}
-.rule-label{font-size:19px;color:var(--color-text-primary);flex:1;min-width:180px;line-height:1.6}
-.wf-node{font-size:18px;padding:7px 16px;border-radius:20px;font-weight:500;flex-shrink:0}
-.final-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.8rem;margin-top:1.8rem;text-align:center}
-.final-card h3{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:.7rem}
-.final-card p{font-size:19px;color:var(--color-text-secondary);margin-bottom:1.2rem;line-height:1.75}
-.final-btn{display:inline-flex;align-items:center;gap:8px;font-size:19px;font-weight:500;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:14px 28px;cursor:pointer;color:var(--color-text-primary)}
-.final-btn:hover{background:var(--color-background-secondary)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:640px){.home-grid{grid-template-columns:1fr 1fr;gap:12px}.home-block{min-height:170px;padding:1.4rem 1.2rem}.hb-title{font-size:21px}.hb-sub{font-size:15px}.home-head h1{font-size:30px}}
+/* ===== 內容元件 ===== */
+.section-label{font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--color-text-secondary);margin:1.6rem 0 .8rem;display:flex;align-items:center;gap:8px}
+.section-label::before{content:"";width:16px;height:3px;background:var(--teal);border-radius:2px}
+.desc-text{font-size:17px;color:var(--color-text-primary);line-height:1.8;margin-bottom:.8rem}
+.tip-box{border-radius:var(--border-radius-md);padding:1.1rem 1.3rem;font-size:16px;line-height:1.75;margin:1.1rem 0;border-left:5px solid}
+.tip-ai{background:#e6f1fb;border-color:#378add;color:#0c447c}
+.tip-warn{background:#fff8e6;border-color:#ef9f27;color:#78350f}
+.tip-success{background:#eaf5ea;border-color:#2f8f83;color:#064e3b}
+.tip-word{background:#eff6ff;border-color:#2563eb;color:#1e40af}
+
+.prompt-block{background:var(--color-background-primary);border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:1.2rem 1.4rem;font-size:15px;color:var(--color-text-primary);line-height:1.8;margin:.8rem 0;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f1f5f9}
+.prompt-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.05em;padding:4px 12px;border-radius:16px}
+.copy-btn{font-size:14px;background:var(--color-background-secondary);border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;cursor:pointer;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px;font-weight:600;transition:all .15s}
+.copy-btn:hover{color:var(--color-text-primary);background:#e2e8f0}
+.prompt-text{white-space:pre-wrap;font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:14.5px;color:#1e293b}
+
+.agent-spec-bar{display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:14px;background:#f1f5f9;padding:10px 14px;border-radius:6px;font-size:13.5px}
+.agent-spec-item strong{color:var(--teal);display:block;margin-bottom:2px}
+
+.format-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.pill-md{background:#e2e8f0;color:#334155}
+.pill-word{background:#dbeafe;color:#1e40af}
+
+@media (max-width:640px){
+  .home-grid{grid-template-columns:1fr;gap:12px}
+  .home-block{min-height:150px;padding:1.2rem}
+  .home-head h1{font-size:26px}
+  .prompt-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .agent-spec-bar{grid-template-columns:1fr}
+}
 </style>
+</head>
+<body>
 
 <div class="wrap">
 
-<!-- ====================== 首頁：只有六個方塊 ====================== -->
+<!-- ====================== 首頁：六個步驟方塊 ====================== -->
 <div class="home" id="home">
   <div class="home-head">
-    <span class="ht-tag">AI 輔助評量 · 教師研習指南</span>
-    <h1>用 AI 評改實驗報告 六步驟完整流程</h1>
-    <p class="ht-author">臺北市麗山高中　林獻升</p>
+    <span class="ht-tag"><i class="ti ti-robot"></i> 現代 AI Agent 專案工作流 · 雙格式輸出實作</span>
+    <h1>從零建立實驗評量規準與 AI Agent 專案工作流</h1>
+    <p class="ht-author">臺北市立麗山高中　林獻升老師</p>
+    <p class="ht-desc">
+      <strong>Agent 工作流與傳統對話的最大躍進：</strong>直接在硬碟中讀取教材與學生作業，<strong>同時自動產出「Markdown 檔 (.md)」與「Word 檔 (.docx)」</strong>！<br>
+      Markdown 供 Agent 自動化批改維護，Word 檔則讓老師可以<strong>隨時開啟修改、自由增刪題目、排版列印或送教研會存查</strong>，零手動複製，兼顧自動化與教師掌控權！
+    </p>
   </div>
   <div class="home-grid">
     <button class="home-block" style="background:#185FA5" onclick="showStep(0)">
-      <span class="hb-num">1</span><span class="hb-title">建立知識基礎</span>
-      <span class="hb-sub">提供教材，讓 AI 理解實驗內容</span>
+      <span class="hb-num">1</span>
+      <span class="hb-title">建立知識基礎</span>
+      <span class="hb-sub">讀取教材，同時產出參考解答 .md 與可修改 .docx</span>
     </button>
     <button class="home-block" style="background:#0F6E56" onclick="showStep(1)">
-      <span class="hb-num">2</span><span class="hb-title">訂定評分標準</span>
-      <span class="hb-sub">建立小組扣分制 ＋ 個人給分制</span>
+      <span class="hb-num">2</span>
+      <span class="hb-title">訂定評分標準</span>
+      <span class="hb-sub">訂立雙軌規準與保護上限，生成規準 Word / MD</span>
     </button>
     <button class="home-block" style="background:#BA7517" onclick="showStep(2)">
-      <span class="hb-num">3</span><span class="hb-title">加入照片規則</span>
-      <span class="hb-sub">設定顯微照片佐證評分邏輯</span>
+      <span class="hb-num">3</span>
+      <span class="hb-title">加入照片規則</span>
+      <span class="hb-sub">注入排版容錯與照片標記，就地同步更新雙格式</span>
     </button>
     <button class="home-block" style="background:#993556" onclick="showStep(3)">
-      <span class="hb-num">4</span><span class="hb-title">個人 vs 小組</span>
-      <span class="hb-sub">設定雙層計分與逐位學生輸出</span>
+      <span class="hb-num">4</span>
+      <span class="hb-title">個人 vs 小組</span>
+      <span class="hb-sub">規範雙層計分，設定成績單 Word / MD 與全班 CSV</span>
     </button>
     <button class="home-block" style="background:#3B6D11" onclick="showStep(4)">
-      <span class="hb-num">5</span><span class="hb-title">試批練習</span>
-      <span class="hb-sub">用真實報告測試，收集優化建議</span>
+      <span class="hb-num">5</span>
+      <span class="hb-title">試批練習與校準</span>
+      <span class="hb-sub">批量試批真實作業，產出學生成績單與 Word 診斷報告</span>
     </button>
     <button class="home-block" style="background:#534AB7" onclick="showStep(5)">
-      <span class="hb-num">6</span><span class="hb-title">定稿與存檔</span>
-      <span class="hb-sub">輸出 SOP，建立可重用 AI 助理</span>
+      <span class="hb-num">6</span>
+      <span class="hb-title">定稿與 Agent 封裝</span>
+      <span class="hb-sub">固化正式 SOP Word/MD，並封裝跨平台 Agent 技能</span>
     </button>
   </div>
 </div>
 
-<!-- ====================== 分頁一 ====================== -->
+<!-- ====================== 步驟 1 ====================== -->
 <div class="page" id="page-0">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
   <div class="page-header">
     <div class="ph-num" style="background:#185FA5">1</div>
-    <div><div class="ph-label" style="color:#185FA5">建立知識基礎</div><div class="ph-title">提供教材，讓 AI 理解實驗內容</div></div>
-  </div>
-  <p class="desc-text">先把「教學簡報」與「實驗講義」提供給 AI，讓它理解實驗的知識架構、操作流程與預期結果，才能生成有意義、可作為批改依據的參考解答。</p>
-  <div class="section-label">你需要準備的素材</div>
-  <ul class="item-list">
-    <li><span class="dot" style="background:#185FA5"></span><span>教學簡報（PPT 或 PDF）：實驗目的、操作步驟、顯微鏡與測微器使用說明</span></li>
-    <li><span class="dot" style="background:#185FA5"></span><span>實驗講義：學生實際填寫的格式，含數據表格、問題與討論、心得欄位</span></li>
-    <li><span class="dot" style="background:#185FA5"></span><span>教師版解答（若已有）：作為校正 AI 輸出的依據</span></li>
-  </ul>
-  <div class="section-label">建議的 AI 指令（Prompt）</div>
-  <div class="prompt-block">
-    <div class="prompt-tag" style="background:#B5D4F4;color:#042C53">輸入指令</div>
-    <button class="copy-btn" onclick="cp('p0',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p0">以下是高中生物「顯微測量技術」實驗的教學簡報與實驗講義，請仔細閱讀後，依報告格式生成詳細的【參考解答】，包含：
-① 目鏡測微器校正數據：40 倍、100 倍、400 倍三個倍率，每格代表的實際長度（μm）
-② 生物材料實際大小測量：至少三種不同類型標本的預期數值範圍（如頭髮、神經元、蛙血球）
-③ 問題與討論第 1～7 題的完整解答要點
-④ 心得與感想的優質示範文字（含知識、技能、情意三面向）</div>
-  </div>
-  <div class="tip-box tip-ai"><strong>AI 小技巧：</strong>上傳 PDF 比貼純文字效果更好，圖片中的表格也能被辨識。若 AI 解答有誤，直接在對話中口頭糾正即可，不必重新上傳。</div>
-  <div class="pager"><button disabled>← 上一步</button><button onclick="showStep(1)">下一步：訂定評分標準 →</button></div>
-</div>
-
-<!-- ====================== 分頁二 ====================== -->
-<div class="page" id="page-1">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
-  <div class="page-header">
-    <div class="ph-num" style="background:#0F6E56">2</div>
-    <div><div class="ph-label" style="color:#0F6E56">訂定評分標準</div><div class="ph-title">建立小組扣分制 ＋ 個人給分制規則</div></div>
-  </div>
-  <p class="desc-text">本實驗總分 100 分，由兩套不同邏輯組成：<strong>小組基本分 80 分採「扣分制」</strong>（從滿分逐項扣），<strong>個人反思分 20 分採「給分制」</strong>（依向度逐項給）。兩者不可混用。</p>
-
-  <div class="section-label">小組基本分（80 分・扣分制）總覽</div>
-  <table class="score-table">
-    <thead><tr><th style="width:36%">評分項目</th><th style="width:18%">配置</th><th>扣分規則</th></tr></thead>
-    <tbody>
-      <tr><td>測微器校正<br><span class="badge badge-group">小組</span></td><td>三倍率數值</td><td>每填錯一個數值 <span class="badge badge-deduct">−10</span>；40 與 100 倍寫反 <span class="badge badge-deduct">−20</span> 並註明</td></tr>
-      <tr><td>生物材料測量<br><span class="badge badge-group">小組</span></td><td>至少三種標本</td><td>少測一種 <span class="badge badge-deduct">−5</span>；計算偏差大或未寫單位 <span class="badge badge-deduct">−1～3</span></td></tr>
-      <tr><td>顯微照片佐證<br><span class="badge badge-group">小組</span></td><td>每種標本附照</td><td>缺照片（不論幾張）統一 <span class="badge badge-deduct">−5</span>（詳見步驟三）</td></tr>
-      <tr><td>問題與討論<br><span class="badge badge-group">小組</span></td><td>共 7 題</td><td>每題完全答錯或空白 <span class="badge badge-deduct">−5</span>；部分錯誤 <span class="badge badge-deduct">−2～3</span></td></tr>
-    </tbody>
-  </table>
-
-  <div class="section-label">標準答案：測微器校正數值</div>
-  <div class="std-box">
-    <span>目鏡測微器每格代表的實際長度（隨物鏡倍率改變）：</span>
-    <div class="std-grid">
-      <div class="std-pill"><div class="sp-mag">40 倍</div><div class="sp-val">25 μm</div></div>
-      <div class="std-pill"><div class="sp-mag">100 倍</div><div class="sp-val">10 μm</div></div>
-      <div class="std-pill"><div class="sp-mag">400 倍</div><div class="sp-val">2.5 μm</div></div>
+    <div>
+      <div class="ph-label" style="color:#185FA5">步驟一 · 建立知識基礎</div>
+      <div class="ph-title">讀取教材，產出 Markdown 與可修改 Word 參考解答</div>
     </div>
   </div>
-  <div class="tip-box tip-warn"><strong>防呆重點：</strong>學生最常把 40 倍（25）與 100 倍（10）寫反。AI 須特別檢查這兩格是否互換，若寫反扣 20 分並在評語註明原因。</div>
+  <p class="desc-text">第一步要求 Agent 讀取專案內的講義與記錄本 PDF，在硬碟中<strong>同時產出 Markdown (.md) 與 Word (.docx)</strong> 格式的參考解答，讓老師可以直接用 Word 打開增修學校專屬的器材規格。</p>
 
-  <div class="section-label">個人反思分（20 分・給分制）框架</div>
-  <table class="score-table">
-    <thead><tr><th style="width:22%">向度</th><th>優等 7–10</th><th>尚可 3–6</th><th>待加強 0–2</th></tr></thead>
-    <tbody>
-      <tr><td><strong>知識面</strong><br><span class="badge badge-personal">10 分</span></td><td>完整敘述測量與校正原理，正確使用專有名詞</td><td>有提及知識，但關鍵字不足或觀念略偏</td><td>空泛偏題、或 AI 生成無自身理解</td></tr>
-      <tr><td><strong>技能情意</strong><br><span class="badge badge-personal">10 分</span></td><td>具體描述操作痛點與解決方法，展現正向態度</td><td>有寫過程，但缺乏具體操作痛點細節</td><td>空泛流於形式，或 AI 生成</td></tr>
-    </tbody>
-  </table>
-  <div class="tip-box tip-warn"><strong>零分條款：</strong>未寫心得（缺交），或明顯依賴 AI 代寫且無個人消化反思者，個人分整大題直接 0 分。</div>
-
-  <div class="section-label">建議的 AI 指令（Prompt）</div>
+  <div class="section-label">Agent 專案工作流規格（Prompt 1）</div>
   <div class="prompt-block">
-    <div class="prompt-tag" style="background:#9FE1CB;color:#04342C">輸入指令</div>
-    <button class="copy-btn" onclick="cp('p1',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p1">根據以上參考解答，請建立完整的【評分標準】，採「小組基本分 80 分（扣分制）＋ 個人反思分 20 分（給分制）」雙軌架構：
-① 小組分：測微器校正三倍率每格錯誤 −10、40/100 倍寫反 −20；生物材料未達三種 −5；缺照片統一 −5；問題與討論 7 題每題完全錯誤 −5
-② 個人分：知識面 10 分、技能與情意面 10 分，各依「優等 7–10／尚可 3–6／待加強 0–2」描述語給分
-③ 設定零分條款：心得缺交或明顯 AI 代寫者個人分直接 0 分
-④ 每個項目都附「可給學生看懂的說明句」，並列出常見錯誤類型以提高評分一致性</div>
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#B5D4F4;color:#042C53"><i class="ti ti-cpu"></i> Agent 執行指令 · 雙格式落盤</span>
+      <button class="copy-btn" onclick="cp('p0',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 輸入讀取 (Input)</strong> 專案內講義與空白表格 PDF</div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 解析理論值、標本尺寸、問題要點</div>
+      <div class="agent-spec-item"><strong>💾 產出雙格式 (Output)</strong> <code>.md</code> ＋ <code>.docx (Word)</code></div>
+    </div>
+
+    <div class="prompt-text" id="p0">【Agent 專案任務：建立實驗參考解答（Markdown + Word 雙軌輸出）】
+
+1. 【輸入讀取 (Input)】：
+   - 請讀取專案目錄中的教學簡報與實驗講義：
+     • `./1顯微測量技術實驗講義.pdf`
+     • `./1顯微測量技術實驗記錄.pdf`
+     （若為其他實驗，請讀取對應之教材與記錄表格檔案）
+
+2. 【核心分析任務 (Task)】：
+   - 解析 40X、100X、400X 下，目鏡測微器每格的代表長度理論值 (μm)。
+   - 提供生物標本（頭髮、蛙血球、神經元細胞等）典型微米 (μm) 尺寸區間。
+   - 整理問題與討論第 1~7 題的科學解答要點、核心關鍵字與迷思概念。
+   - 撰寫涵蓋知識、技能痛點與情意反思的滿分心得範例。
+
+3. 【雙格式輸出規範 (Output)】：
+   - 在專案中建立 `output/` 目錄。
+   - 【格式一 (Markdown)】：寫入 `output/3顯微測量技術實驗記錄_參考解答.md`（供 Agent 快速讀寫檢索）。
+   - 【格式二 (Word 檔)】：寫入 `output/3顯微測量技術實驗記錄_參考解答.docx`（內含美觀表格與標準字型，方便教師直接以 Word 開啟修改或列印）。
+   - 完成後回報兩種檔案的儲存路徑。</div>
   </div>
-  <div class="tip-box tip-success"><strong>校準目標：</strong>標準訂好後，先用 1～2 份報告試批再決定是否微調，以全班平均落在 70–80 分為設計目標。</div>
-  <div class="pager"><button onclick="showStep(0)">← 上一步：建立知識基礎</button><button onclick="showStep(2)">下一步：加入照片規則 →</button></div>
+
+  <div class="tip-box tip-word">
+    <strong>💡 為什麼要同時輸出 Word (.docx)？</strong>
+    Markdown 適合給 Agent 或程式解析；但自然科教學現場中，老師常需要微調幾道討論題、或在教研會上以 Word 格式傳閱審閱。Agent 同時生成 Word 檔，讓老師掌握 100% 的文字修改主導權！
+  </div>
+
+  <div class="pager">
+    <button disabled>← 上一步</button>
+    <button onclick="showStep(1)">下一步：訂定評分標準 →</button>
+  </div>
 </div>
 
-<!-- ====================== 分頁三 ====================== -->
+<!-- ====================== 步驟 2 ====================== -->
+<div class="page" id="page-1">
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
+  <div class="page-header">
+    <div class="ph-num" style="background:#0F6E56">2</div>
+    <div>
+      <div class="ph-label" style="color:#0F6E56">步驟二 · 訂定評分標準</div>
+      <div class="ph-title">建構雙軌規準與防呆機制，產出 Word 與 MD</div>
+    </div>
+  </div>
+  <p class="desc-text">本步驟讓 Agent 讀取解答，建立「小組扣分 80 ＋ 個人給分 20」規準，注入 15 分系統性計算失誤保護上限與零分條款，並同步產出 Word 檔供教師自訂配分。</p>
+
+  <div class="section-label">Agent 專案工作流規格（Prompt 2）</div>
+  <div class="prompt-block">
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#9FE1CB;color:#04342C"><i class="ti ti-cpu"></i> Agent 執行指令 · 規準建構</span>
+      <button class="copy-btn" onclick="cp('p1',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 輸入讀取 (Input)</strong> <code>output/3顯微測量技術_參考解答.md</code></div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 小組扣分、保護上限與反思指標</div>
+      <div class="agent-spec-item"><strong>💾 產出雙格式 (Output)</strong> <code>評分標準.md</code> ＋ <code>評分標準.docx</code></div>
+    </div>
+
+    <div class="prompt-text" id="p1">【Agent 專案任務：建構雙軌實驗評分規準（雙格式輸出）】
+
+1. 【輸入讀取 (Input)】：
+   - 讀取參考解答：`output/3顯微測量技術實驗記錄_參考解答.md`。
+
+2. 【規準建構任務 (Task)】：
+   - 【小組基本分 80 分（扣分制）】：
+     • 校正表單一數值錯誤扣 10 分；40X 與 100X 寫反扣 20 分。
+     • 【系統性計算失誤保護上限】：若因除錯同一小數點連續出錯，扣分上限設定為 15 分，不可連環扣光。
+     • 生物材料少測一種扣 5 分，未標註微米 (μm) 單位扣 1 分；討論題每題完全錯誤扣 5 分。
+   - 【個人反思分 20 分（給分制）】：
+     • 知識面 (10分) 與技能情意 (10分) 各訂定「優等 7–10 / 尚可 3–6 / 待加強 0–2」描述語。
+     • 知識卓越指標：引用具體微米數值；技能情意卓越指標：操作誤差分析與排錯。
+   - 【零分條款】：缺交 0 分、AI 代寫 0 分、不雅字眼個人分 0 分並小組加扣 3 分。
+
+3. 【雙格式輸出規範 (Output)】：
+   - 產出 Markdown 文件：`output/4顯微測量技術_實驗報告評分標準.md`。
+   - 產出 Word 檔：`output/4顯微測量技術_實驗報告評分標準.docx`（含完整對照表格與文字排版，方便教師列印或手動增刪配分）。
+   - 完成後回報兩種檔案之路徑。</div>
+  </div>
+
+  <div class="pager">
+    <button onclick="showStep(0)">← 上一步：建立知識基礎</button>
+    <button onclick="showStep(2)">下一步：加入照片規則 →</button>
+  </div>
+</div>
+
+<!-- ====================== 步驟 3 ====================== -->
 <div class="page" id="page-2">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
   <div class="page-header">
     <div class="ph-num" style="background:#BA7517">3</div>
-    <div><div class="ph-label" style="color:#BA7517">加入照片佐證規則</div><div class="ph-title">設定顯微照片的評分與標記邏輯</div></div>
+    <div>
+      <div class="ph-label" style="color:#BA7517">步驟三 · 加入照片佐證規則</div>
+      <div class="ph-title">注入排版容錯與人機標記，就地同步更新雙格式</div>
+    </div>
   </div>
-  <p class="desc-text">本實驗要求學生為每種生物材料附顯微照片佐證。AI 無法保證判斷照片品質，但能依規則計分，並在無法確認時主動標記「請教師人工確認」。</p>
-  <div class="section-label">照片佐證評分規則</div>
-  <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin:.6rem 0">
-    <div class="rule-row"><span class="rule-label">缺少任何標本顯微照片</span><span class="badge badge-deduct">統一 −5 分（不依數量累加）</span></div>
-    <div class="rule-row"><span class="rule-label">照片未附在對應數據表格之後</span><span class="badge badge-deduct">視為缺少佐證 −5 分</span></div>
-    <div class="rule-row"><span class="rule-label">照片模糊至無法判讀測微尺刻度</span><span class="badge badge-deduct">視為無效照片 −5 分</span></div>
-    <div class="rule-row"><span class="rule-label">AI 無法確認照片是否存在（掃描模糊）</span><span class="badge badge-note">標示「⚠ 請教師人工確認」</span></div>
-  </div>
-  <div class="section-label">提示詞 1 — 將照片規則加入評分標準</div>
+  <p class="desc-text">要求 Agent 同步更新硬碟上的 Markdown 與 Word 評分標準文件，把照片佐證四層級判讀與「照片放末頁酌扣 2 分」的實務排版容錯規則注入。</p>
+
+  <div class="section-label">Agent 專案工作流規格（Prompt 3）</div>
   <div class="prompt-block">
-    <div class="prompt-tag" style="background:#FAC775;color:#412402">建立規則</div>
-    <button class="copy-btn" onclick="cp('p2a',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p2a">請在現有評分標準中，加入以下【顯微照片佐證評分規則】：
-1. 扣分邏輯：缺少任何標本的顯微照片，統一扣 5 分，不依缺少數量累加
-2. 照片位置：照片須附在對應標本測量數據表格之後，位置錯誤視同缺少佐證
-3. 照片品質：若模糊到無法辨識測微尺刻度，視為無效照片，同樣扣 5 分
-4. 標記方式：若無法從報告確認照片是否存在（如掃描模糊），請標示「⚠ 照片欄位，請教師人工確認」，不自行判斷扣分
-5. 回饋說明句範本：「【照片缺失 −5 分】本份報告缺少顯微照片佐證，依評分規則扣 5 分。請下次務必拍攝清晰的顯微照片並貼於對應數據表格後方。」</div>
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#FAC775;color:#412402"><i class="ti ti-cpu"></i> Agent 執行指令 · 雙格式同步更新</span>
+      <button class="copy-btn" onclick="cp('p2',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 修改目標 (Target)</strong> <code>評分標準.md</code> ＋ <code>評分標準.docx</code></div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 注入照片四層級佐證與排版容錯</div>
+      <div class="agent-spec-item"><strong>💾 同步更新 (Result)</strong> Markdown 與 Word 同步保持一致</div>
+    </div>
+
+    <div class="prompt-text" id="p2">【Agent 專案任務：更新顯微照片佐證規則（同步更新 MD 與 Word）】
+
+1. 【修改目標 (Target)】：
+   - 同步更新：`output/4顯微測量技術_實驗報告評分標準.md` 與 `output/4顯微測量技術_實驗報告評分標準.docx`。
+
+2. 【規則注入任務 (Task)】：
+   - 在小組評分項目中，擴充【顯微照片佐證四層級判讀規準】：
+     ① 【佐證完整】：每種標本均有清晰照片附於表格後方（不扣分）。
+     ② 【排版瑕疵容錯】：若學生有拍照，但因排版跑版統一集中在末頁或附錄，視為排版瑕疵，酌扣 2 分（嚴禁直接判定缺照扣 5 分）。
+     ③ 【完全缺照】：整份報告未附任何顯微照片，統一扣 5 分（不重複累扣）。
+     ④ 【模糊存疑】：若掃描品質受限無法判讀，標記「⚠ 請教師人工確認」，暫不執行扣分。
+
+3. 【輸出執行規範 (Output)】：
+   - 請更新 Markdown 檔，並重新生成或更新 Word (.docx) 檔，確保兩份檔案內容完全一致。
+   - 完成後回報更新摘要。</div>
   </div>
-  <div class="section-label">提示詞 2 — 批改時請 AI 主動檢查照片</div>
-  <div class="prompt-block">
-    <div class="prompt-tag" style="background:#9FE1CB;color:#04342C">批改指令</div>
-    <button class="copy-btn" onclick="cp('p2b',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p2b">批改這份報告時，請執行【照片佐證檢查】：
-Step 1：確認是否有「生物材料測量數據」對應的顯微照片
-Step 2：確認照片是否附在數據表格後方（位置正確）
-Step 3：若照片存在且位置正確 → 標示「✅ 照片佐證：完整」
-Step 4：若缺照片或位置錯誤 → 統一扣 5 分，並輸出說明句「【照片缺失 −5 分】……」
-Step 5：若為掃描版無法確認品質 → 標示「⚠ 照片欄位，請教師人工確認」，暫不扣分</div>
+
+  <div class="pager">
+    <button onclick="showStep(1)">← 上一步：訂定評分標準</button>
+    <button onclick="showStep(3)">下一步：個人 vs 小組 →</button>
   </div>
-  <div class="tip-box tip-ai"><strong>使用說明：</strong>若學生以圖片上傳報告，可直接把圖片交給 AI 判斷照片是否合格。若為掃描 PDF，建議解析度 150 DPI 以上。</div>
-  <div class="tip-box tip-warn"><strong>為何統一扣 5 分？</strong>避免學生因少一張就被大量累扣。若你想改為「每缺一張扣 3 分」，在提示詞中改數字即可。</div>
-  <div class="pager"><button onclick="showStep(1)">← 上一步：訂定評分標準</button><button onclick="showStep(3)">下一步：個人 vs 小組 →</button></div>
 </div>
 
-<!-- ====================== 分頁四 ====================== -->
+<!-- ====================== 步驟 4 ====================== -->
 <div class="page" id="page-3">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
   <div class="page-header">
     <div class="ph-num" style="background:#993556">4</div>
-    <div><div class="ph-label" style="color:#993556">個人 vs 小組分數</div><div class="ph-title">設定雙層計分與逐位學生輸出</div></div>
+    <div>
+      <div class="ph-label" style="color:#993556">步驟四 · 個人 vs 小組分數整合</div>
+      <div class="ph-title">規範雙層計分，設定成績單 Word / MD 與全班 CSV</div>
+    </div>
   </div>
-  <p class="desc-text">本實驗為小組作業：表格與討論為「小組共用」分數，心得為「個人各自」分數，最後合併為每位學生的總分。請在指令中清楚說明此架構，避免 AI 把小組錯誤重複扣到每個人身上。</p>
-  <div class="section-label">雙層計分流程</div>
-  <div style="display:flex;flex-direction:column;gap:12px;margin:.8rem 0">
-    <div style="display:flex;align-items:center;gap:12px"><div class="wf-node" style="background:#FBEAF0;color:#4B1528">第一步</div><span style="font-size:19px;color:var(--color-text-primary)">小組基本分（80 分，扣分制）＝ 校正表 ＋ 測量數據 ＋ 照片 ＋ 問題討論</span></div>
-    <div style="display:flex;align-items:center;gap:12px"><div class="wf-node" style="background:#FBEAF0;color:#4B1528">第二步</div><span style="font-size:19px;color:var(--color-text-primary)">個人反思分（20 分，給分制）＝ 各自評分，不共用</span></div>
-    <div style="display:flex;align-items:center;gap:12px"><div class="wf-node" style="background:#D4537E;color:white">第三步</div><span style="font-size:19px;color:var(--color-text-primary)">個人總分 ＝ 小組基本分 ＋ 個人反思分（最高 100 分）</span></div>
-  </div>
-  <div class="section-label">建議的 AI 指令（Prompt）</div>
+  <p class="desc-text">定義雙層計分演算法，並規範未來批改時必須產出：供學生閱讀的可列印 Word/MD 成績單，以及供教務匯入的全班成績 CSV 試算表。</p>
+
+  <div class="section-label">Agent 專案工作流規格（Prompt 4）</div>
   <div class="prompt-block">
-    <div class="prompt-tag" style="background:#F4C0D1;color:#4B1528">輸入指令</div>
-    <button class="copy-btn" onclick="cp('p3',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p3">這份報告為小組作業，請依以下規則計算每位學生分數：
-① 小組基本分（80 分）：依評分標準計算測微器校正、生物材料測量、照片佐證、問題與討論，所有組員共用此分數（同一錯誤只扣一次）
-② 個人反思分（20 分）：心得與感想欄位，每位學生文字前有「[班級][座號]」標記，請分別評每位學生的知識面（10）與技能情意面（10）
-③ 輸出格式：逐位學生列出「[學生標記] 小組分：XX + 個人反思：XX = 總分：XX」
-④ 每位學生心得評語附「優點」與「需改進之處」各 1～2 點
-⑤ 若找不到班級座號標記，列為「未標記學生」並提示教師人工確認，不要自行歸組</div>
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#F4C0D1;color:#4B1528"><i class="ti ti-cpu"></i> Agent 執行指令 · 輸出規格定義</span>
+      <button class="copy-btn" onclick="cp('p3',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 更新目標 (Target)</strong> <code>4顯微測量技術_實驗報告評分標準.md / .docx</code></div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 定義雙層計分、成績單模板與 CSV 欄位</div>
+      <div class="agent-spec-item"><strong>💾 規範結構 (Output)</strong> Markdown + Word 成績單 ＋ CSV 總表</div>
+    </div>
+
+    <div class="prompt-text" id="p3">【Agent 專案任務：設定雙層計分與學生成績單格式（Word + MD + CSV）】
+
+1. 【任務規範 (Task)】：
+   - 雙層計分演算法：個人總分 ＝ 小組基本分 (80) ＋ 個人反思分 (20)。
+   - 學生漏寫座號者，列入「未標記學生待查清單」，嚴禁自行合併。
+
+2. 【產出檔案規格定義 (Output Specifications)】：
+   - 規範未來批改學生報告時，Agent 必須支援以下輸出結構：
+     ① 【學生個人化成績單（雙格式）】：儲存於 `output/成績單/[報告檔名]_成績單.md` 與 `.docx`（方便教師直接列印發還給學生）。
+     ② 【全班成績彙整總表（CSV 試算表）】：儲存於 `output/全班成績彙整表.csv`（欄位包含：檔名,組別,班級,座號,姓名,小組分,反思分,總分,扣分原因,需人工確認標記）。
+
+3. 【更新寫入】：
+   - 請將上述規範同步寫入 `output/4顯微測量技術_實驗報告評分標準.md` 與 `.docx`。</div>
   </div>
-  <div class="tip-box tip-success"><strong>教師提示：</strong>逐位列出能讓學生清楚看到自己的得分來源；小組分相同、個人分不同，是這份作業最常被學生詢問的地方，先講清楚可省去大量解釋。</div>
-  <div class="pager"><button onclick="showStep(2)">← 上一步：加入照片規則</button><button onclick="showStep(4)">下一步：試批練習 →</button></div>
+
+  <div class="pager">
+    <button onclick="showStep(2)">← 上一步：加入照片規則</button>
+    <button onclick="showStep(4)">下一步：試批練習與校準 →</button>
+  </div>
 </div>
 
-<!-- ====================== 分頁五 ====================== -->
+<!-- ====================== 步驟 5 ====================== -->
 <div class="page" id="page-4">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
   <div class="page-header">
     <div class="ph-num" style="background:#3B6D11">5</div>
-    <div><div class="ph-label" style="color:#3B6D11">試批練習</div><div class="ph-title">用真實報告測試，收集優化建議</div></div>
+    <div>
+      <div class="ph-label" style="color:#3B6D11">步驟五 · 試批練習與優化建議</div>
+      <div class="ph-title">批量讀取作業目錄，產出每份成績單與 Word 診斷報告</div>
+    </div>
   </div>
-  <p class="desc-text">正式使用前，先用 2～3 份代表性報告試批。挑「一份優秀、一份普通、一份有明顯錯誤」最能快速暴露評分標準的盲點。</p>
-  <div class="section-label">試批後的自我檢查清單</div>
-  <ul class="item-list">
-    <li><span class="dot" style="background:#3B6D11"></span><span>AI 扣分判斷與教師自批是否一致？若差距超過 10 分，需重新校正規則</span></li>
-    <li><span class="dot" style="background:#3B6D11"></span><span>小組分是否只算一次、個人心得是否分別評？有無把小組錯誤重複扣到每人？</span></li>
-    <li><span class="dot" style="background:#3B6D11"></span><span>心得評語是否有建設性、避免空洞套話？</span></li>
-    <li><span class="dot" style="background:#3B6D11"></span><span>扣分說明是否讓學生清楚知道哪裡錯、為什麼扣分？</span></li>
-    <li><span class="dot" style="background:#3B6D11"></span><span>全班平均預估是否落在合理範圍（70–80 分）？</span></li>
-  </ul>
-  <div class="section-label">建議的 AI 指令（Prompt）</div>
+  <p class="desc-text">Agent 自動掃描 <code>6學生作業/</code> 目錄下的真實 PDF，產出成績單與全班 CSV，並寫出包含具體修改建言的 Markdown 與 Word 診斷報告。</p>
+
+  <div class="section-label">Agent 專案工作流規格（Prompt 5）</div>
   <div class="prompt-block">
-    <div class="prompt-tag" style="background:#C0DD97;color:#173404">優化指令</div>
-    <button class="copy-btn" onclick="cp('p4',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p4">你剛完成兩份學生報告的試批，請從以下角度提出【評分標準優化建議】：
-① 哪些項目規則不夠清楚、容易產生歧義？
-② 現行標準過嚴或過寬？扣分幅度建議如何調整？
-③ 個人反思的知識面、技能情意面描述語有無可更精確之處？
-④ 試批時遇到、但現有標準未涵蓋的情形有哪些？
-請條列呈現，並對每項建議說明調整理由。</div>
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#C0DD97;color:#173404"><i class="ti ti-cpu"></i> Agent 執行指令 · 批量試批與落盤</span>
+      <button class="copy-btn" onclick="cp('p4',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 輸入讀取 (Input)</strong> <code>6學生作業/*.pdf</code> 與評分標準</div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 執行試批、計算成績、自我診斷反思</div>
+      <div class="agent-spec-item"><strong>💾 產出結果 (Output)</strong> 成績單 <code>.md/.docx</code>、CSV 總表、診斷報告</div>
+    </div>
+
+    <div class="prompt-text" id="p4">【Agent 專案任務：執行真實學生報告試批與優化診斷（產出 Word + CSV）】
+
+1. 【輸入讀取 (Input)】：
+   - 讀取評分標準：`output/4顯微測量技術_實驗報告評分標準.md`。
+   - 讀取學生報告：`./6學生作業/` 下挑選 2~3 份真實報告 PDF（或全部報告）。
+
+2. 【批量落盤批改結果 (Output 1)】：
+   - 建立目錄：`output/試批結果/`。
+   - 為每份報告產出成績單（支援 Markdown 與 Word 檔）：
+     • `output/試批結果/[原檔名]_評改成績單.md`
+     • `output/試批結果/[原檔名]_評改成績單.docx`（方便教師微調與列印）
+   - 產出全班總表：`output/試批結果/試批成績彙總表.csv`。
+
+3. 【撰寫優化診斷報告 (Output 2)】：
+   - 產出 `output/試批優化建議報告.md` 與 `output/試批優化建議報告.docx`：
+     • 分析規則歧義、扣分過嚴過寬、真實特例（如 10 倍小數點、照片放末頁、粗俗字眼）。
+     • 條列正式 SOP 的具體修改條文建議。
+
+4. 執行完畢後，在終端列出所有生成的檔案路徑。</div>
   </div>
-  <div class="pager"><button onclick="showStep(3)">← 上一步：個人 vs 小組</button><button onclick="showStep(5)">下一步：定稿與存檔 →</button></div>
+
+  <div class="pager">
+    <button onclick="showStep(3)">← 上一步：個人 vs 小組</button>
+    <button onclick="showStep(5)">下一步：定稿與 Agent 封裝 →</button>
+  </div>
 </div>
 
-<!-- ====================== 分頁六 ====================== -->
+<!-- ====================== 步驟 6 ====================== -->
 <div class="page" id="page-5">
-  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> 回到首頁</button>
+  <button class="back-btn" onclick="showHome()"><i class="ti ti-arrow-left"></i> 回到六步驟總覽</button>
   <div class="page-header">
     <div class="ph-num" style="background:#534AB7">6</div>
-    <div><div class="ph-label" style="color:#534AB7">定稿與存檔</div><div class="ph-title">輸出 SOP，建立可重用的 AI 助理</div></div>
+    <div>
+      <div class="ph-label" style="color:#534AB7">步驟六 · 定稿存檔與 Agent 技能封裝</div>
+      <div class="ph-title">固化正式 SOP Word/MD，並在專案封裝跨平台技能包</div>
+    </div>
   </div>
-  <p class="desc-text">完成試批與優化後，讓 AI 輸出一份完整版評分標準文件，並建立可重複使用的「批改工作指令」，下次只需貼入學生報告即可直接執行。</p>
-  <div class="section-label">最終版文件應包含</div>
-  <ul class="item-list">
-    <li><span class="dot" style="background:#534AB7"></span><span>實驗名稱、版本日期、適用班級與學期</span></li>
-    <li><span class="dot" style="background:#534AB7"></span><span>完整參考解答（含三倍率數值、標本數值範圍、討論題要點）</span></li>
-    <li><span class="dot" style="background:#534AB7"></span><span>扣分／給分規則對照表（項目 → 錯誤類型 → 分數 → 回饋說明句）</span></li>
-    <li><span class="dot" style="background:#534AB7"></span><span>雙層計分說明（小組分 ＋ 個人分的合併方式）</span></li>
-    <li><span class="dot" style="background:#534AB7"></span><span>「需人工確認」清單（手寫不清、照片模糊、標記缺失）</span></li>
-  </ul>
-  <div class="section-label">建議的 AI 指令（Prompt）</div>
+  <p class="desc-text">最後一步，Agent 會將成熟規準固化為正式的 <strong>SOP Word 檔 (.docx) 與 Markdown 檔 (.md)</strong>，並直接建立 Google Antigravity、OpenCode 與 Hermes 的專案技能包！</p>
+
+  <div class="section-label">Agent 專案工作流規格（Prompt 6）</div>
   <div class="prompt-block">
-    <div class="prompt-tag" style="background:#CECBF6;color:#26215C">定稿指令</div>
-    <button class="copy-btn" onclick="cp('p5',this)"><i class="ti ti-copy" aria-hidden="true"></i> 複製</button>
-    <div class="prompt-text" id="p5">請整合以上所有對話，輸出一份【顯微測量實驗報告評分標準 SOP】，格式要求：
-① 標題：「顯微測量實驗報告評分標準 v1.0（[學期]）」
-② 內容：參考解答全文 → 小組扣分規則對照表 → 個人給分三向度描述語 → 零分條款
-③ 末尾附「AI 批改工作指令模板」——下次只需在指令最後貼入學生報告 PDF 即可直接評改
-④ 輸出 Markdown 格式，方便複製到 Notion 或 Google Doc 存檔</div>
+    <div class="prompt-head">
+      <span class="prompt-tag" style="background:#CECBF6;color:#26215C"><i class="ti ti-cpu"></i> Agent 執行指令 · SOP 固化與技能封裝</span>
+      <button class="copy-btn" onclick="cp('p5',this)"><i class="ti ti-copy"></i> 複製 Agent 提示詞</button>
+    </div>
+
+    <div class="agent-spec-bar">
+      <div class="agent-spec-item"><strong>📂 輸入讀取 (Input)</strong> 試批診斷報告與前版規準</div>
+      <div class="agent-spec-item"><strong>⚙️ 核心任務 (Task)</strong> 固化 SOP，建立專案 Skill 檔案</div>
+      <div class="agent-spec-item"><strong>💾 產出目標 (Output)</strong> <code>SOP.docx/.md</code> 與 <code>7技能包/</code></div>
+    </div>
+
+    <div class="prompt-text" id="p5">【Agent 專案任務：固化正式 SOP（Word + MD）與建立專案 Agent 技能】
+
+1. 【輸入讀取 (Input)】：
+   - 讀取前版規準與 `output/試批優化建議報告.md`。
+
+2. 【固化正式 SOP 文件 (Output 1)】：
+   - 產出 Markdown 定稿本：`output/5顯微測量實驗報告評分標準_SOP.md`。
+   - 產出 Word 定稿本：`output/5顯微測量實驗報告評分標準_SOP.docx`（內含美觀版型、表格邊框、標楷體/新細明體繁中樣式，可直接供教師存查或列印）。
+   - 內容包含：v2.0 實務規準、三倍率理論值、15分保護上限、照片放末頁酌扣 2 分、零分條款。
+
+3. 【建立專案跨平台 Agent 技能包 (Output 2)】：
+   - 建立目錄 `7顯微測量評改技能包_跨平台通用/`，寫入：
+     ① `SKILL.md`（Antigravity / Gemini 技能檔）
+     ② `.opencode/skills/` 與 `commands/grade.md`（OpenCode 原生指令）
+     ③ `HERMES.md` / `hermes.yaml`（Hermes Agent 配置）
+     ④ `AI批改提示詞_通用版.txt`（供傳統網頁對話框使用）
+
+4. 執行完畢後，在終端列出所有生成的檔案結構，並說明如何執行 `/grade` 全自動批改。</div>
   </div>
-  <div class="tip-box tip-success"><strong>進階應用：</strong>把整份 SOP 存入 Claude Project 的知識庫，之後每次開新對話 AI 會自動套用此評分標準，無需重新說明，大幅提升批改效率與一致性。</div>
+
   <div class="final-card">
-    <h3>設定完成，想讓 AI 示範實際評改？</h3>
-    <p>上傳一份學生顯微測量實驗報告 PDF，讓 AI 示範完整的評改流程與成績單輸出</p>
-    <button class="final-btn" onclick="sendPrompt('我想用 AI 評改一份學生的顯微測量實驗報告。請告訴我該怎麼開始、我需要準備哪些素材，並示範一份完整的批改成績單格式。')">
-      <i class="ti ti-robot" aria-hidden="true"></i> 開始 AI 評改示範 ↗
+    <h3>🎉 Agent 專案工作流建構完成！</h3>
+    <p>所有參考解答、評量標準與正式 SOP 均已<strong>同時產出 Markdown (.md) 與 Word 檔 (.docx)</strong>，老師可隨時以 Microsoft Word 開啟自由修改或列印！</p>
+    <button class="final-btn" onclick="showHome()">
+      <i class="ti ti-check"></i> 回到首頁重新檢閱流程
     </button>
   </div>
-  <div class="pager"><button onclick="showStep(4)">← 上一步：試批練習</button><button onclick="showHome()">完成，回到首頁 ✓</button></div>
+
+  <div class="pager">
+    <button onclick="showStep(4)">← 上一步：試批練習與優化</button>
+    <button onclick="showHome()">完成，回到首頁 ✓</button>
+  </div>
 </div>
 
 </div>
@@ -357,16 +456,37 @@ Step 5：若為掃描版無法確認品質 → 標示「⚠ 照片欄位，請�
 <script>
 function showStep(i){
   document.getElementById('home').classList.add('hidden');
-  for(var n=0;n<6;n++){var p=document.getElementById('page-'+n);if(p)p.classList.remove('active');}
-  var t=document.getElementById('page-'+i);if(t)t.classList.add('active');
+  for(var n=0;n<6;n++){
+    var p=document.getElementById('page-'+n);
+    if(p) p.classList.remove('active');
+  }
+  var t=document.getElementById('page-'+i);
+  if(t) t.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function showHome(){
-  for(var n=0;n<6;n++){var p=document.getElementById('page-'+n);if(p)p.classList.remove('active');}
+  for(var n=0;n<6;n++){
+    var p=document.getElementById('page-'+n);
+    if(p) p.classList.remove('active');
+  }
   document.getElementById('home').classList.remove('hidden');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function cp(id,btn){var el=document.getElementById(id);if(!el||!btn)return;navigator.clipboard.writeText(el.innerText.trim()).then(function(){btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i> 已複製';setTimeout(function(){btn.innerHTML='<i class="ti ti-copy" aria-hidden="true"></i> 複製'},1800)})}
+function cp(id,btn){
+  var el=document.getElementById(id);
+  if(!el||!btn)return;
+  navigator.clipboard.writeText(el.innerText.trim()).then(function(){
+    var oldText = btn.innerHTML;
+    btn.innerHTML='<i class="ti ti-check"></i> 已複製！';
+    btn.style.background = '#e2e8f0';
+    btn.style.color = '#156f72';
+    setTimeout(function(){
+      btn.innerHTML=oldText;
+      btn.style.background = '';
+      btn.style.color = '';
+    },1800);
+  });
+}
 </script>
 </body>
 </html>
